@@ -214,3 +214,18 @@ migrations 0007–0008, hosted recovery, exporter/retention/notification setup, 
 feedback and paid testing remain explicit release/dependency gates.
 
 T12–T17 update: development now has 26 tables and migrations through 0014. Provider observations include PLANNER, QUERY_SECOND, SEARCH_SECOND and EXTRACT; reconciliation supports both immutable accounting profiles. Source metrics distinguish extraction failures and selected extracted passages. Feedback counts owner reports without claiming a confirmed false-refusal rate. See [planning](query-planning.md), [retrieval](retrieval.md) and [feedback](feedback.md) for current behavior. Historical T19/T20 measurements above describe their recorded candidates. Production migration, hosted recovery/telemetry, retention and public/paid launch checks remain outstanding.
+
+## Keeping the database asleep
+
+Neon bills compute while it is awake and suspends it after five idle minutes. The smallest compute is 0.25 CU, so a month that never sleeps costs about 180 CU-hours against the free plan's 100. **Anything that queries the database more often than every five minutes while nobody is using the site uses up the whole allowance.**
+
+November 2026: the Files embedding sweep ran on every minute of the Worker cron. Compute started at 06:00 UTC on 8 November and didn't sleep again until Neon cut it off on 23 November: 357 hours, 89 CU-hours, about 81% of the month's usage. Subrequests per quiet hour rose from 15 to about 133.
+
+Rules:
+
+- **The minute cron** must not reach the database on an idle minute. Paid jobs and the Files sweep are each gated by a short-lived KV marker (`paid-activity.ts`, `documents/activity.ts`). The hourly tick runs everything regardless, so a lost marker delays work by at most an hour. `tests/unit/cloudflare-scheduled.test.ts` runs 59 idle minutes with every feature on and fails on any database trip.
+- **An open tab** must not poll. Use `onReturn` (`src/components/conversations/on-return.ts`), or a `setTimeout` loop with an end. `tests/unit/idle-tab.test.ts` rejects `setInterval` in components, and `tests/e2e/idle.spec.ts` leaves a signed-in tab open for an hour and expects no API requests.
+
+Expected idle cost: the hourly tick wakes compute for about 5.6 minutes, roughly 17 CU-hours a month.
+
+To check: Neon console → Monitoring → System operations should show a start and a suspend every hour. In Cloudflare, a quiet hour should show about 15 subrequests.

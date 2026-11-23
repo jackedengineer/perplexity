@@ -10,6 +10,8 @@ import { createPublicError } from "@/server/contracts/errors";
 import { AdmissionError } from "@/server/runs/errors";
 import { parseAdmissionPolicyEnvironment } from "@/server/runs/env";
 import { createRequestLimiter } from "@/server/runs/rate-limit";
+import type { PaidActivityStore } from "@/server/jobs/paid-activity";
+import { markDocumentsActivity } from "./activity";
 import { createOpenRouterEmbeddings } from "./embedding";
 import { createDocumentsHttp } from "./http";
 import { createDocumentService } from "./service";
@@ -38,6 +40,13 @@ export function embeddingProvider() {
 const operatorBudgetKey = () => parseAdmissionPolicyEnvironment(process.env).operatorBudgetKey;
 export const documentService = () => createDocumentService(getDb(), { store: documentStore(), operatorBudgetKey: operatorBudgetKey() });
 
+// Lets the minute cron sweep for a while. Elsewhere there is no minute cron, so nothing to mark.
+async function markActivity() {
+  if (process.env.DEPLOYMENT_PLATFORM !== "cloudflare") return;
+  try { await markDocumentsActivity((getCloudflareContext().env as { PAID_ACTIVITY?: PaidActivityStore }).PAID_ACTIVITY); }
+  catch { /* A hint only: embedding and the hourly sweep go ahead without it. */ }
+}
+
 // Embeds one new document straight away. Anything unfinished is picked up by the scheduled sweep.
 async function embedSoon(documentId: string) {
   try {
@@ -51,7 +60,8 @@ export const documentsHttp = createDocumentsHttp({
   enabled: documentsEnabled,
   consumeRequest: subject => createRequestLimiter(getDb(), "documents-upload-v1", { userMinute: 10, userDay: 60, anonymousMinute: 1, anonymousDay: 1 }).consume("documents:" + subject),
   backend: documentService,
-  afterUpload: documentId => after(() => embedSoon(documentId)),
+  // Marked first: if this background work is cut short, the minute sweep must know to run.
+  afterUpload: documentId => after(async () => { await markActivity(); await embedSoon(documentId); }),
   log: event => console.info(JSON.stringify(event)),
 });
 
@@ -70,6 +80,8 @@ export async function documentsCron(request: Request) {
   if (!documentsEnabled()) return Response.json({ embedded: 0, failed: 0 }, { headers: { "Cache-Control": "private, no-store" } });
   try {
     const result = await documentService().embedPending(embeddingProvider(), { deadline: performance.now() + 20_000 });
+    // Still working through a large file, so keep the minute sweep running.
+    if (result.embedded + result.failed > 0) await markActivity();
     console.info(JSON.stringify({ event: "documents.embedding", requestId, ...result }));
     return Response.json(result, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return fail("CONFIGURATION_UNAVAILABLE"); }
