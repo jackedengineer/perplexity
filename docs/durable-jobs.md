@@ -123,11 +123,10 @@ transitives are pinned; no audit gate is disabled.
 4. Copy only the required worker values into ignored `.env.jobs.local`, using
    [the minimal template](job-worker.env.example). This file intentionally omits
    Google, Better Auth and OpenRouter/Tavily secrets.
-5. `pnpm dev` runs the web app on port 3000. `pnpm jobs:dev` registers the two tasks
-   with Trigger Development and runs their consumer locally; `pnpm jobs:dispatch`
-   separately drains the persisted outbox. The UI does not depend on either
-   process staying attached to an HTTP request.
-6. Without Trigger, use **only** `pnpm jobs:worker` as the explicit local consumer.
+5. `pnpm dev` runs the web app on port 3000. `pnpm jobs:worker` is the local
+   consumer. The pinned Trigger.dev CLI (`pnpm jobs:dev`) was removed in December
+   2026: production runs jobs in the Cloudflare cron, and the CLI's dependencies
+   carried high-severity advisories.
    Both adapters use the same engine. `--once` is available for process tests.
 7. Visit `/billing` for TEST checkout, then `/jobs`. An authenticated browser
    callback grants access only after verified capture. No paid inference is made.
