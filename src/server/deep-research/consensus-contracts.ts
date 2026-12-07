@@ -14,7 +14,6 @@ export const judgedReport=z.strictObject({
  judgments:z.array(z.strictObject({claimId:z.string().regex(/^[ABC][1-4]$/u),verdict:z.enum(['SUPPORTED','CONFLICTING','UNSUPPORTED']),reason:z.string().min(1).max(300),support:z.array(support).max(2)})).min(3).max(12),
  sections:z.array(z.array(z.strictObject({text:z.string().min(1).max(1000),claimIds:z.array(z.string().regex(/^[ABC][1-4]$/u)).min(1).max(4)})).min(1).max(3)).length(3),
 });
-export type JudgedReport=z.infer<typeof judgedReport>;
 const normalize=(s:string)=>s.replace(/\s+/gu,' ').trim();
 export function verifySupport(items:Array<z.infer<typeof support>>,evidence:EvidencePackage){
  for(const item of items)if(normalize(item.quote).length<12||!evidence.sources.some(s=>s.sourceId===item.sourceId)||!evidence.passages.some(p=>p.sourceId===item.sourceId&&normalize(p.text).includes(normalize(item.quote))))throw Error('Evidence quote does not match');

@@ -10,10 +10,9 @@ import {createAnswerProvider} from '@/server/ai/answer';
 import {boundedModelFetch} from '@/server/ai/bounded';
 import {providerUsage} from '@/server/ai/usage';
 import {PLANNING_VERSION,standaloneFallback} from '@/server/ai/plan';
-import {createOpenRouterSafetyProvider} from '@/server/safety/openrouter';
+import {createLocalSafetyGuard} from '@/server/safety/local';
 import {createInputGate} from '@/server/safety/input';
-import {createEvidenceGate,EVIDENCE_SAFETY_PROMPT} from '@/server/safety/evidence';
-import {OUTPUT_SAFETY_PROMPT} from '@/server/safety/output';
+import {createEvidenceGate} from '@/server/safety/evidence';
 import {createReleaseGate} from '@/server/safety/release';
 import {buildEvidence} from '@/server/search/evidence';
 import {rankEvidenceResults} from '@/server/search/rank';
@@ -47,10 +46,10 @@ it('evaluates the complete fixed planning corpus and paired frozen answers withi
   }finally{if(!receipt)unknown++;}
  };
  const planner=createPlannerProvider(plannerConfig,capped),answer=createAnswerProvider(answerConfig,capped);
- const inputGate=createInputGate(createOpenRouterSafetyProvider(safetyConfig,capped));
- const queryGate=createInputGate(createOpenRouterSafetyProvider(safetyConfig,capped),'safety.query');
- const evidenceGate=createEvidenceGate(createOpenRouterSafetyProvider(safetyConfig,capped,EVIDENCE_SAFETY_PROMPT));
- const release=createReleaseGate(createOpenRouterSafetyProvider(safetyConfig,capped,OUTPUT_SAFETY_PROMPT));
+ const inputGate=createInputGate(createLocalSafetyGuard());
+ const queryGate=createInputGate(createLocalSafetyGuard(),'safety.query');
+ const evidenceGate=createEvidenceGate(createLocalSafetyGuard());
+ const release=createReleaseGate(createLocalSafetyGuard());
  const {cases,corpusHash}=await loadPlanningCorpus(),observations:PlanningObservation[]=[],packet:Array<Record<string,unknown>>=[];
  let directPlans=0,fallbackPlans=0,deterministicPlans=0,approvedClarifications=0,clarificationResponses=0,pairedApproved=0;
  const options=()=>({signal:AbortSignal.timeout(45000),deadlineAt:new Date(Date.now()+45000)});

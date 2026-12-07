@@ -6,7 +6,6 @@ export const RUN_MODES = ["FAST","CHAT","DOCUMENTS"] as const;
 // Files attached to one question. Order is kept so the composer and history show them as sent.
 export const MAX_ATTACHED_DOCUMENTS = 5;
 export type RunMode = typeof RUN_MODES[number];
-export const CONTRACT_VERSION = 1;
 export const MAX_SUBMISSION_BYTES = 16_384; // Enforce while reading HTTP bytes, before JSON parsing (T05).
 export const MAX_QUESTION_CHARACTERS = 4_000;
 export const FAST_MODEL_KEY = "fast-default";

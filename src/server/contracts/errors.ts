@@ -11,4 +11,3 @@ export function createPublicError(code: PublicErrorCode, requestId: string) {
   const [status, message] = errors[validCode];
   return { status, body: publicErrorSchema.parse({ error: { code: validCode, message }, requestId }) };
 }
-export type PublicError = z.infer<typeof publicErrorSchema>;
