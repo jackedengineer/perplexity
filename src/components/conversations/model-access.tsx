@@ -5,6 +5,7 @@ import {readFavorites,toggleFavorite} from './model-preferences';
 import {ModelPicker} from './model-picker';
 import {usePathname} from 'next/navigation';
 import {DocumentsProvider} from './documents';
+import {onReturn} from './on-return';
 import * as z from 'zod/mini';
 const windowSchema=z.object({limit:z.number(),used:z.number(),reserved:z.number(),remaining:z.number(),resetsAt:z.string()});
 const accessSchema=z.object({models:z.array(z.object({key:z.enum(['fast-default','economy-nano','economy-mistral','economy-qwen','economy-gemini','standard-deepseek','standard-gemini-flash','standard-qwen-max','standard-qwen-397b']),name:z.string(),credits:z.number(),band:z.enum(['ECONOMY','STANDARD'])})),
@@ -25,7 +26,9 @@ export function ModelAccessProvider({children,preferenceKey="default",deepAvaila
   if(!response.ok)throw new Error();const result=accessSchema.parse(await response.json());if(abort.signal.aborted)return;
   setData(result);select(current=>result.models.some(m=>m.key===current)?current:result.models[0]?.key??'fast-default');setError('');
  }catch{if(!abort.signal.aborted){setData(null);setError('Model and usage information is temporarily unavailable.');}}})();return()=>abort.abort();},[pathname,version,enabled]);
- useEffect(()=>{if(!enabled)return;const onFocus=()=>refresh();window.addEventListener('focus',onFocus);const timer=setInterval(refresh,60000);return()=>{window.removeEventListener('focus',onFocus);clearInterval(timer);};},[refresh,enabled]);
+ // No timer: each refresh queries the database, so a forgotten tab would keep it awake all day.
+ // Answers and reports refresh usage when they finish; coming back to the tab covers the rest.
+ useEffect(()=>enabled?onReturn(refresh):undefined,[refresh,enabled]);
  return <AccessContext.Provider value={{data,key,select,refresh,error,favorites,favorite,mode,setMode,deepAvailable}}><DocumentsProvider enabled={Boolean(data?.documents)}>{children}</DocumentsProvider></AccessContext.Provider>;
 }
 export const useModelAccess=()=>useContext(AccessContext);

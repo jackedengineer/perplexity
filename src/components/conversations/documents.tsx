@@ -1,6 +1,7 @@
 'use client';
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import * as z from 'zod/mini';
+import {onReturn} from './on-return';
 
 const documentSchema=z.object({id:z.string(),title:z.string(),status:z.enum(['PROCESSING','READY','FAILED']),pageCount:z.number(),byteSize:z.number(),createdAt:z.string(),failure:z.nullable(z.enum(['UNREADABLE','EMBEDDING_FAILED']))});
 const listSchema=z.object({data:z.array(documentSchema),limits:z.object({maxDocuments:z.number(),maxBytes:z.number(),maxPages:z.number()})});
@@ -39,8 +40,14 @@ export function DocumentsProvider({enabled,children}:{enabled:boolean;children:R
   const preparing=documents.some(document=>document.status==='PROCESSING');
   useEffect(()=>{
     if(!enabled||!preparing)return;
-    const timer=setInterval(refresh,3000);
-    return()=>clearInterval(timer);
+    // Preparing usually takes seconds. Slow down if it doesn't, skip while the tab is hidden, and
+    // give up after ten minutes, so a stuck file can't keep the database awake. Returning to the
+    // tab still checks.
+    const until=Date.now()+600_000;let delay=3000,timer:ReturnType<typeof setTimeout>;
+    const poll=()=>{if(!document.hidden)refresh();delay=Math.min(30_000,delay*1.25);if(Date.now()<until)timer=setTimeout(poll,delay);};
+    timer=setTimeout(poll,delay);
+    const stop=onReturn(refresh,3000);
+    return()=>{clearTimeout(timer);stop();};
   },[enabled,preparing,refresh]);
   const upload=useCallback(async(file:File)=>{
     try{

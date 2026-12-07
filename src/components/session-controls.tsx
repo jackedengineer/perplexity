@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { onReturn } from "./conversations/on-return";
 
 export function SessionControls() {
   const router = useRouter();
@@ -9,19 +10,17 @@ export function SessionControls() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    let lastCheck = 0;
     const refresh = async () => {
-      if (document.visibilityState !== "visible" || Date.now() - lastCheck < 60_000) return;
-      lastCheck = Date.now();
       try {
         const { data, error } = await authClient.getSession();
         if (active && !error && !data) router.replace("/sign-in");
       } catch { /* A temporary outage must not pretend to be a logout. */ }
     };
     void refresh();
-    const interval = setInterval(() => void refresh(), 5 * 60_000);
-    window.addEventListener("focus", refresh);
-    return () => { active = false; clearInterval(interval); window.removeEventListener("focus", refresh); };
+    // No timer: a check every five minutes would keep the database awake for as long as a tab
+    // stays open. Every request is authorized on the server, and returning to the tab renews.
+    const stop = onReturn(() => void refresh(), 60_000);
+    return () => { active = false; stop(); };
   }, [router]);
   async function signOut() {
     setPending(true);
