@@ -36,7 +36,6 @@
     "test:recovery:neon": "LIVE_NEON_ADMISSION=1 vitest run --config vitest.neon.config.ts tests/live/recovery-neon.test.ts",
     "test:completion:neon": "LIVE_NEON_ADMISSION=1 vitest run --config vitest.neon.config.ts tests/live/completion-neon.test.ts",
     "jobs:worker": "tsx scripts/jobs-worker.ts",
-    "jobs:dev": "node tools/trigger-cli/node_modules/trigger.dev/dist/esm/index.js dev start --env-file .env.jobs.local --max-concurrent-runs 1 --skip-update-check --skip-telemetry",
     "jobs:dispatch": "tsx scripts/jobs-dispatch.ts",
     "billing:verify": "tsx scripts/verify-live-billing.ts",
     "cf:build": "node scripts/verify-cloudflare-build-env.mjs && opennextjs-cloudflare build && node scripts/verify-cloudflare-static-cache.mjs && opennextjs-cloudflare populateCache local",
@@ -53,7 +52,7 @@
     "ai": "7.0.148",
     "better-auth": "1.7.12",
     "drizzle-orm": "0.45.4",
-    "next": "16.4.2",
+    "next": "16.4.5",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -76,7 +75,7 @@
     "dotenv": "^17.4.2",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.0.5",
@@ -84,10 +83,11 @@
   },
   "pnpm": {
     "overrides": {
-      "tar@6.2.1": "7.5.22",
-      "deepmerge-ts@7.1.5": "8.0.2",
       "zod@4.5.4": "4.6.7",
-      "glob@10.3.3": "10.5.0"
+      "glob@10.3.3": "10.5.0",
+      "cross-spawn@7.0.6": "7.1.2",
+      "ws@8.21.0": "8.23.1",
+      "ws@8.21.3": "8.23.1"
     }
   }
 }
