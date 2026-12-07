@@ -13,7 +13,7 @@ config.vars={
  DEPLOYMENT_PLATFORM:'cloudflare',NEXTJS_ENV:'production',
  ENABLE_GUEST_TRIALS:'false',ENABLE_DURABLE_JOB_SANDBOX:'false',
  ENABLE_RAZORPAY_TEST_CHECKOUT:'false',ENABLE_DEEP_RESEARCH:'false',
- ENABLE_JOB_SCHEDULE:'false',ENABLE_RAZORPAY_LIVE_BILLING:'false',
+ ENABLE_RAZORPAY_LIVE_BILLING:'false',
  BETTER_AUTH_URL:'https://perplex-compatibility-proof.ichiragbhugra.workers.dev',
  DATABASE_URL:'postgresql://localhost/disabled_cloudflare_proof',
  GOOGLE_CLIENT_ID:'synthetic.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'synthetic-proof-only',

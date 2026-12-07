@@ -8,7 +8,7 @@ it('keeps the compatibility worker separate from the custom domain, billing and 
  expect(config.compatibility_flags).toContain('nodejs_compat');
  expect(config.routes).toBeUndefined();expect(config.triggers).toBeUndefined();
  expect(config.vars.DEPLOYMENT_PLATFORM).toBe('cloudflare');
- for(const key of ['ENABLE_GUEST_TRIALS','ENABLE_DURABLE_JOB_SANDBOX','ENABLE_RAZORPAY_TEST_CHECKOUT','ENABLE_RAZORPAY_LIVE_BILLING','ENABLE_DEEP_RESEARCH','ENABLE_JOB_SCHEDULE'])expect(config.vars[key]).toBe('false');
+ for(const key of ['ENABLE_GUEST_TRIALS','ENABLE_DURABLE_JOB_SANDBOX','ENABLE_RAZORPAY_TEST_CHECKOUT','ENABLE_RAZORPAY_LIVE_BILLING','ENABLE_DEEP_RESEARCH'])expect(config.vars[key]).toBe('false');
  for(const key of Object.keys(config.vars))expect(key).not.toMatch(/SECRET|API_KEY|DATABASE_URL/u);
 });
 it('keeps database caching out of the initial OpenNext proof and secrets out of git',async()=>{

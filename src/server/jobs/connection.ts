@@ -1,7 +1,7 @@
 import {Pool} from 'pg';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import * as schema from '@/db/schema';
-import {jobConfiguration,jobMaintenanceConfiguration} from './configuration';
+import {jobConfiguration} from './configuration';
 export {sandboxDatabaseUrl,workerBudgetKey} from './configuration';
 let pool:Pool|undefined;
 function database(config:ReturnType<typeof jobConfiguration>){
@@ -11,5 +11,4 @@ function database(config:ReturnType<typeof jobConfiguration>){
  return drizzle(pool,{schema});
 }
 export function workerDatabase(){return database(jobConfiguration());}
-export function maintenanceDatabase(){return database(jobMaintenanceConfiguration());}
 export async function closeWorkerDatabase(){await pool?.end();pool=undefined;}
