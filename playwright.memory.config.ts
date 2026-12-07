@@ -8,7 +8,7 @@ process.env.LIVE_NEON_ADMISSION = "1";
 const budgetKey = process.env.T11_TEST_BUDGET_KEY ?? `test-memory-browser-${randomUUID()}`;
 process.env.T11_TEST_BUDGET_KEY = budgetKey;
 export default defineConfig({
-  testDir: "./tests/e2e", testMatch: ["**/memory.spec.ts"], outputDir: ".artifacts/memory-browser-results", workers: 1, retries: 0, forbidOnly: Boolean(process.env.CI), timeout: 120000,
+  testDir: "./tests/e2e", testMatch: ["**/memory.spec.ts", "**/idle.spec.ts"], outputDir: ".artifacts/memory-browser-results", workers: 1, retries: 0, forbidOnly: Boolean(process.env.CI), timeout: 120000,
   use: { baseURL: "http://localhost:3001", trace: "retain-on-failure" },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }, { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } }],
   webServer: { command: "node --import ./tests/e2e/search-provider-preload.mjs node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001", url: "http://localhost:3001", reuseExistingServer: false, stdout: "pipe",

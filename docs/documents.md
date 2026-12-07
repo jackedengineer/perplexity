@@ -15,7 +15,8 @@ Upload  POST /api/documents (raw PDF)
   → chunk: ≤900 characters, never across a page, small overlap
   → store the original in R2, write documents + document_chunks (PROCESSING)
   → after the response: embed chunks (openai/text-embedding-3-small via OpenRouter, zero retention)
-  → READY once every chunk has a vector       (scheduled backstop every minute)
+  → READY once every chunk has a vector       (scheduled backstop: hourly, and every minute
+                                              for 15 minutes after an upload)
 
 Question with attached files  (submission carries documentIds, at most 5)
   → admission checks each file is the asker's and READY (else DOCUMENT_NOT_READY), records run_documents
