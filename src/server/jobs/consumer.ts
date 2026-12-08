@@ -31,13 +31,12 @@ export async function consumeJob(db:JobDatabase,rawId:string,options:{stepMs?:nu
   throw error;
  }
 }
-export async function dispatchJobs(db:JobDatabase,send:(claim:DispatchClaim)=>Promise<void>,limit=10,budgetKey?:string,strict=false,dispatchEnabled=true){
+export async function dispatchJobs(db:JobDatabase,send:(claim:DispatchClaim)=>Promise<void>,limit=10,budgetKey?:string){
  await recoverJobs(db,20,budgetKey);let sent=0;
- if(!dispatchEnabled)return sent;
  for(let i=0;i<Math.min(20,Math.max(1,limit));i++){
   const claim=await claimDispatch(db,budgetKey);if(!claim)break;
   try{await send(claim);await finishDispatch(db,claim,true);sent++;}
-  catch(error){await finishDispatch(db,claim,false);if(strict)throw error;break;}
+  catch{await finishDispatch(db,claim,false);break;}
  }
  return sent;
 }

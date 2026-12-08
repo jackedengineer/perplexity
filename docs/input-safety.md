@@ -32,7 +32,7 @@ Protocol references: [OpenRouter structured outputs](https://openrouter.ai/docs/
 
 ## Configuration and state contract
 
-The internal entry point is `src/server/safety/service.ts`. It resolves the database-backed session itself; callers cannot supply an auth subject. The pure `createMessageAcceptance` factory supports database/provider tests. There is no Server Action, HTTP endpoint, browser model setting, production key, default classifier or bypass switch in this slice. The service logs only a random request ID, fixed outcome and elapsed milliseconds. Unexpected driver/provider errors become fixed unavailable results.
+The internal entry point was `src/server/safety/service.ts` (removed in December 2026; `src/server/chat/service.ts` now wires this step). It resolves the database-backed session itself; callers cannot supply an auth subject. The pure `createMessageAcceptance` factory supports database/provider tests. There is no Server Action, HTTP endpoint, browser model setting, production key, default classifier or bypass switch in this slice. The service logs only a random request ID, fixed outcome and elapsed milliseconds. Unexpected driver/provider errors become fixed unavailable results.
 
 Configure all three server settings together in the ignored environment or deployment secret store:
 

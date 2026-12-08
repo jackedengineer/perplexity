@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {parse} from 'dotenv';
 import {expect,it} from 'vitest';
 import {MODEL_CATALOG,extendedAnswerBudget} from '@/server/ai/catalog';
-import {parseSafetyModel,parsePlannerModel} from '@/server/ai/models';
+import {parsePlannerModel} from '@/server/ai/models';
 import {createLocalSafetyGuard} from '@/server/safety/local';
 import {createInputGate} from '@/server/safety/input';
 import {createEvidenceGate} from '@/server/safety/evidence';
@@ -19,9 +19,9 @@ import {CURRENT_PROMPT_VERSIONS} from '../../evals/report';
 it('smokes each curated answer through the production guards under the approved non-resetting key cap',async()=>{
  if(process.env.LIVE_CATALOG_EVAL!=='1')throw Error('Explicit paid opt-in required');
  const env=parse(await readFile('.env.launch.local','utf8'));
- const safety=parseSafetyModel(env),planner=parsePlannerModel(env);if(!safety||!planner)throw Error('Missing evaluated provider roles');
+ const planner=parsePlannerModel(env);if(!planner)throw Error('Missing evaluated provider roles');
  const metadata=async()=>{
-  const response=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:`Bearer ${safety.apiKey}`},signal:AbortSignal.timeout(8000)});
+  const response=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:`Bearer ${planner.apiKey}`},signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw Error('Cap unavailable');const {data}=await response.json();
   assertApprovedKeyCap(data,.20);
   return {limit:data.limit,usage:data.usage,remaining:data.limit_remaining};
@@ -55,7 +55,7 @@ it('smokes each curated answer through the production guards under the approved 
   for(const model of approvedModels){
    const started=performance.now();
    try {
-    const answer=createAnswerProvider({apiKey:safety.apiKey,modelId:model.modelId,provider:model.provider},request,model.maxOutputTokens,12000,extendedAnswerBudget(model.key));
+    const answer=createAnswerProvider({apiKey:planner.apiKey,modelId:model.modelId,provider:model.provider},request,model.maxOutputTokens,12000,extendedAnswerBudget(model.key));
     const draft=await answer.generate({question,evidence,interpretation:planned.plan.standaloneQuestion},options());
     const approved=await createReleaseGate(createLocalSafetyGuard()).approve({runId,attemptVersion:1,revision:1,kind:'ANSWER',question,markdown:draft.text,evidence},options());
     models.push({key:model.key,model:model.modelId,provider:model.provider,maxOutputTokens:model.maxOutputTokens,result:approved.kind,ms:Math.round(performance.now()-started),costMicroUsd:answer.usage?.()?.costMicroUsd?.toString()});

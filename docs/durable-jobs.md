@@ -1,5 +1,9 @@
 # Durable jobs and Pro billing foundation
 
+> **December 2026:** the Trigger.dev backend described below was removed. Production runs
+> jobs inside the Cloudflare cron ([decision record](../tasks/cloudflare-job-runner.md)), and
+> `pnpm jobs:worker` is the local consumer. The Trigger sections are kept as history.
+
 Status: development and hosted TEST foundation, 1 November 2026. Application
 production remains off. [Hosted follow-up evidence and limits](hosted-sandbox-verification.md).
 The foundation initially registered `execution-check-v1`: three non-billable
@@ -118,8 +122,8 @@ transitives are pinned; no audit gate is disabled.
    it does not raise/reset any OpenRouter/FAST budget. Expired windows fail closed.
 3. Set test Razorpay ID/secret, the approved test `RAZORPAY_PRO_PLAN_ID`, an independent
    `RAZORPAY_WEBHOOK_SECRET`, and `ENABLE_RAZORPAY_TEST_CHECKOUT=true`. Use a saved
-   existing test secret; do not regenerate shared project keys. Set the Trigger
-   development API key locally. Never put any secret in `NEXT_PUBLIC_*` or Git.
+   existing test secret; do not regenerate shared project keys. Never put any secret
+   in `NEXT_PUBLIC_*` or Git.
 4. Copy only the required worker values into ignored `.env.jobs.local`, using
    [the minimal template](job-worker.env.example). This file intentionally omits
    Google, Better Auth and OpenRouter/Tavily secrets.

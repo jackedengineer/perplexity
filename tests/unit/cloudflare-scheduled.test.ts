@@ -2,44 +2,39 @@ import {expect,it,vi} from 'vitest';
 import {runCloudflareMaintenance} from '@/server/operations/cloudflare-scheduled';
 import {shouldRunPaidTick,type PaidActivityStore} from '@/server/jobs/paid-activity';
 import {documentsActive,markDocumentsActivity} from '@/server/documents/activity';
-const env={APPLICATION_ENV:'production',DEPLOYMENT_PLATFORM:'cloudflare',BETTER_AUTH_URL:'https://perplexity.jacked.dev',CRON_SECRET:'r'.repeat(40)};
-const native={...env,JOB_EXECUTION_BACKEND:'cloudflare'};
+const env={APPLICATION_ENV:'production',DEPLOYMENT_PLATFORM:'cloudflare',BETTER_AUTH_URL:'https://perplexity.jacked.dev',CRON_SECRET:'r'.repeat(40),JOB_EXECUTION_BACKEND:'cloudflare'};
+const idlePaid=async()=>'IDLE';
 it('invokes only fixed internal maintenance paths, never arbitrary URLs or paid inference',async()=>{
  const requests:Request[]=[],fetcher=vi.fn(async(request:Request)=>{requests.push(request);return new Response('{}');});
- await runCloudflareMaintenance(env,Date.UTC(2026,10,2,10,1),fetcher);
+ await runCloudflareMaintenance(env,Date.UTC(2026,10,2,10,1),fetcher,idlePaid);
  expect(requests).toEqual([]);
- await runCloudflareMaintenance(env,Date.UTC(2026,10,2,11,0),fetcher);
+ await runCloudflareMaintenance(env,Date.UTC(2026,10,2,11,0),fetcher,idlePaid);
  expect(requests.map(r=>r.url)).toEqual(['https://perplexity.jacked.dev/api/internal/recovery']);
  expect(requests[0].headers.get('authorization')).toBe('Bearer '+env.CRON_SECRET);
  expect(requests.every(r=>r.method==='GET'&&r.body===null)).toBe(true);
 });
-it('fails closed on other environments, malformed credentials and unsuccessful maintenance',async()=>{
- const fetcher=vi.fn(async()=>new Response('{}')),hour=Date.UTC(2026,10,2,11,0);
- for(const patch of [{APPLICATION_ENV:'development'},{BETTER_AUTH_URL:'https://attacker.test'},{CRON_SECRET:''},{CRON_SECRET:'short'}]){
-  await expect(runCloudflareMaintenance({...env,...patch},hour,fetcher)).rejects.toThrow();
+it('fails closed on other environments, malformed credentials, a missing job backend and unsuccessful maintenance',async()=>{
+ const fetcher=vi.fn(async()=>new Response('{}')),paid=vi.fn(idlePaid),hour=Date.UTC(2026,10,2,11,0);
+ for(const patch of [{APPLICATION_ENV:'development'},{BETTER_AUTH_URL:'https://attacker.test'},{CRON_SECRET:''},{CRON_SECRET:'short'},{JOB_EXECUTION_BACKEND:undefined},{JOB_EXECUTION_BACKEND:'trigger'}]){
+  await expect(runCloudflareMaintenance({...env,...patch},hour,fetcher,paid)).rejects.toThrow();
  }
- expect(fetcher).not.toHaveBeenCalled();
- await expect(runCloudflareMaintenance(env,hour,async()=>new Response('{}',{status:503}))).rejects.toThrow('Maintenance unavailable');
+ expect(fetcher).not.toHaveBeenCalled();expect(paid).not.toHaveBeenCalled();
+ await expect(runCloudflareMaintenance(env,hour,async()=>new Response('{}',{status:503}),paid)).rejects.toThrow('Maintenance unavailable');
 });
-it('runs native paid maintenance directly and keeps hourly recovery independent of worker failure',async()=>{
+it('runs paid maintenance every minute and keeps hourly recovery independent of worker failure',async()=>{
  const fetcher=vi.fn(async(request:Request)=>{void request;return new Response('{}');}),paid=vi.fn(async(force:boolean)=>{void force;});
- await runCloudflareMaintenance(native,Date.UTC(2026,10,2,10,1),fetcher,paid);
+ await runCloudflareMaintenance(env,Date.UTC(2026,10,2,10,1),fetcher,paid);
  expect(paid).toHaveBeenCalledWith(false);expect(fetcher).not.toHaveBeenCalled();
  paid.mockRejectedValueOnce(new Error('Native job unavailable'));
- await expect(runCloudflareMaintenance(native,Date.UTC(2026,10,2,11,0),fetcher,paid)).rejects.toThrow('Native job unavailable');
+ await expect(runCloudflareMaintenance(env,Date.UTC(2026,10,2,11,0),fetcher,paid)).rejects.toThrow('Native job unavailable');
  expect(paid).toHaveBeenLastCalledWith(true);expect(fetcher).toHaveBeenCalledOnce();
  expect(new URL(fetcher.mock.calls[0][0].url).pathname).toBe('/api/internal/recovery');
-});
-it('refuses to run native maintenance without its job runner',async()=>{
- const fetcher=vi.fn(async()=>new Response('{}'));
- await expect(runCloudflareMaintenance(native,Date.now(),fetcher)).rejects.toThrow('Native maintenance unavailable');
- expect(fetcher).not.toHaveBeenCalled();
 });
 // Neon bills while its compute is awake and sleeps after five idle minutes, so anything that
 // reaches the database every minute keeps it awake all month. Nothing may do so while idle.
 it('never reaches the database on an idle minute, with every production feature on',async()=>{
  const idle:PaidActivityStore={get:async()=>null,put:async()=>undefined},open=vi.fn(),fetcher=vi.fn(async()=>new Response('{}'));
- const production={...env,JOB_EXECUTION_BACKEND:'cloudflare',ENABLE_DOCUMENTS:'true',JOB_ENVIRONMENT:'LIVE',JOB_OPERATOR_BUDGET_KEY:'live-idle-check',JOB_DATABASE_URL:'postgresql://perplex_jobs:x@example.test/perplex?sslmode=verify-full'};
+ const production={...env,ENABLE_DOCUMENTS:'true',JOB_ENVIRONMENT:'LIVE',JOB_OPERATOR_BUDGET_KEY:'live-idle-check',JOB_DATABASE_URL:'postgresql://perplex_jobs:x@example.test/perplex?sslmode=verify-full'};
  for(let minute=1;minute<60;minute++)await runCloudflareMaintenance(production,Date.UTC(2026,10,2,10,minute),fetcher,
   async force=>{expect(await shouldRunPaidTick(idle,'live-idle-check',force)).toBe(false);if(force)open();},()=>documentsActive(idle));
  expect(fetcher).not.toHaveBeenCalled();expect(open).not.toHaveBeenCalled();
@@ -47,7 +42,7 @@ it('never reaches the database on an idle minute, with every production feature 
 it('sweeps documents hourly, and every minute only while an upload is recent',async()=>{
  const paths:string[]=[],fetcher=vi.fn(async(request:Request)=>{paths.push(new URL(request.url).pathname);expect(request.headers.get('authorization')).toBe('Bearer '+env.CRON_SECRET);return new Response('{}');});
  const on={...env,ENABLE_DOCUMENTS:'true'},quiet=Date.UTC(2026,10,2,10,1),hour=Date.UTC(2026,10,2,11,0);
- const run=async(e:typeof on,at:number,active?:()=>Promise<boolean>)=>{paths.length=0;await runCloudflareMaintenance(e,at,fetcher,undefined,active);return [...paths];};
+ const run=async(e:typeof on,at:number,active?:()=>Promise<boolean>)=>{paths.length=0;await runCloudflareMaintenance(e,at,fetcher,idlePaid,active);return [...paths];};
  expect(await run(on,quiet,async()=>false)).toEqual([]);
  expect(await run(on,quiet)).toEqual([]);
  expect(await run(on,quiet,async()=>true)).toEqual(['/api/internal/documents']);

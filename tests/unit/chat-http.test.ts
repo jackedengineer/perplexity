@@ -173,3 +173,11 @@ it('does not report approved delivery if the SDK cannot enqueue the approved pay
   expect(JSON.stringify(events)).not.toContain('PRIVATE');
  }finally{broken.mockRestore();capture.mockRestore();}
 });
+it("loads explicit key-ring configuration without returning malformed secrets", async () => {
+  const { parseAdmissionEnvironment } = await import("@/server/runs/env");
+  const valid = { RUN_HMAC_ACTIVE_KEY_ID: "dev-v1", RUN_HMAC_KEYS_JSON: JSON.stringify({ "dev-v1": "c".repeat(64) }) };
+  expect(parseAdmissionEnvironment(valid).activeKeyId).toBe("dev-v1");
+  for (const env of [{}, { ...valid, RUN_HMAC_KEYS_JSON: "private-invalid-json" }]) {
+    expect(() => parseAdmissionEnvironment(env)).toThrow("Admission configuration is unavailable.");
+  }
+});
