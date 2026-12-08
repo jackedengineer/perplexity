@@ -9,7 +9,9 @@ export function renewalEnd(key,now=Date.now()){
  if(typeof key.limit!=='number'||!Number.isFinite(key.limit)||key.limit<=0||key.limit>2||!resets||!Number.isFinite(key.limit_remaining)||key.limit_remaining<0.05)throw new Error('Expected a key capped at $2 or less, non-resetting or daily, with reservation capacity');
  const expiry=new Date(key.expires_at).getTime();
  if(!Number.isFinite(expiry)||expiry<=now+60000)throw new Error('Key expiry must be renewed first');
- return new Date(Math.min(expiry,now+7*dayMs));
+ // The window runs to the key's own expiry. The key's cap of $2 or less and the period ceiling
+ // bound the spend; an expired key stops answers whatever the window says.
+ return new Date(expiry);
 }
 
 // Continue the existing schedule of whole UTC days. Stretching the active window instead
@@ -45,7 +47,10 @@ export async function renewOperatorWindow(client,{budgetKey,endsAt,apply=false,n
   if(apply) {
    await client.query('UPDATE operator_usage_buckets SET ends_at=$1 WHERE id=$2',[endsAt.toISOString(),period.id]);
    if(plan.extend)await client.query('UPDATE operator_usage_buckets SET ends_at=$1 WHERE id=$2',[plan.extend.endsAt.toISOString(),plan.extend.id]);
-   for(const day of plan.insert)await client.query("INSERT INTO operator_usage_buckets (budget_key,kind,starts_at,ends_at,provider_limit_micro_usd) VALUES ($1,'DAY',$2,$3,$4)",[budgetKey,day.startsAt.toISOString(),day.endsAt.toISOString(),day.limit.toString()]);
+   // One statement for every new day: admissions wait on the day lock held here, so a
+   // months-long renewal must not spend a round trip per window.
+   if(plan.insert.length)await client.query("INSERT INTO operator_usage_buckets (budget_key,kind,starts_at,ends_at,provider_limit_micro_usd) SELECT $1,'DAY',d.starts_at,d.ends_at,d.provider_limit FROM unnest($2::timestamptz[],$3::timestamptz[],$4::bigint[]) AS d(starts_at,ends_at,provider_limit)",
+    [budgetKey,plan.insert.map(day=>day.startsAt.toISOString()),plan.insert.map(day=>day.endsAt.toISOString()),plan.insert.map(day=>day.limit.toString())]);
   }
   await client.query(apply?'COMMIT':'ROLLBACK');
   return {applied:apply,endsAt,previousEndsAt:new Date(period.ends_at),periodCeilingMicroUsd:ceiling.toString(),periodAvailableMicroUsd:available.toString(),dayWindowExtended:Boolean(plan.extend),dayWindowsAdded:plan.insert.length,dayLimitMicroUsd:(plan.insert[0]?.limit??null)?.toString()??null,existingSpendAndHoldsPreserved:true};
