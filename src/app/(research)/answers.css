@@ -71,7 +71,6 @@
 .question-composer textarea:disabled { opacity: 1; }
 .research-shell .question-composer:focus-within { border-color: var(--r-accent); box-shadow: 0 0 0 1px rgb(139 199 202 / .2); }
 .research-shell .question-composer textarea:focus-visible { outline: none; }
-.question-composer .composer-mode { height: 28px; font-size: 12px; background: #242a2e; border-color: #343c41; }
 .question-composer .composer-toolbar { gap: 0; }
 .next-question .composer-feedback { min-height: 0; padding-top: 0; }
 .next-question .composer-feedback:has(p) { padding-top: 8px; }
