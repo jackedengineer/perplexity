@@ -27,4 +27,4 @@ Expose a curated server-entitled model registry. Charge displayed fixed answer-c
 
 ## References
 
-[Authentication contract](../authentication.md), [billing and entitlement contract](../billing-and-entitlements.md), [system design](../system-design.md), [implementation backlog](../../tasks/todo.md).
+[Authentication contract](../authentication.md), [billing and entitlement contract](../billing-and-entitlements.md), [system design](../system-design.md), [implementation backlog](../archive/tasks/todo.md).

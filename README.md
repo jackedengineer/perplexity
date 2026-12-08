@@ -80,6 +80,8 @@ runs Deep Research jobs and billing recovery, and at least once an hour it sweep
 unfinished document embeddings. Bindings and the cron are declared in
 [wrangler.production.jsonc](wrangler.production.jsonc).
 
+Each part has a reference document; the index is [docs/README.md](docs/README.md).
+
 ## Engineering notes
 
 - **Admission is atomic and idempotent.** A retry with the same `clientRequestId` returns the original

@@ -1,6 +1,6 @@
 # Capability map
 
-Status: T01–T03 and T05–T11 are implemented: identity/private ownership, boundary contracts, budgeted admission, guarded retrieval, private drafting, approval/persistence and browser delivery. Planning, contextual follow-ups, live model evaluation, operations and monetization remain planned. The map below describes the full target; [the backlog](tasks/todo.md) records the current boundaries.
+Status: T01–T03 and T05–T11 are implemented: identity/private ownership, boundary contracts, budgeted admission, guarded retrieval, private drafting, approval/persistence and browser delivery. Planning, contextual follow-ups, live model evaluation, operations and monetization remain planned. The map below describes the full target; [the backlog](docs/archive/tasks/todo.md) records the current boundaries.
 
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
@@ -21,4 +21,4 @@ Model and Tavily adapters implement the contracts. Modules do not call each othe
 
 Build order: contracts → minimal persistence/Better Auth identity/safety → one complete guarded query-to-answer slice → clarification/follow-ups → retrieval quality → private-beta hardening → guest/model/credit/payment lifecycle → optional durable research. Billing writes entitlement grants; query orchestration reads grants and never calls the payment provider on each question.
 
-Details: [system design](docs/system-design.md), [authentication](docs/authentication.md), [billing and entitlements](docs/billing-and-entitlements.md), [safety policy](docs/safety-policy.md), [implementation plan](tasks/plan.md), [build backlog](tasks/todo.md).
+Details: [system design](docs/system-design.md), [authentication](docs/authentication.md), [billing and entitlements](docs/billing-and-entitlements.md), [safety policy](docs/safety-policy.md), [implementation plan](docs/archive/tasks/plan.md), [build backlog](docs/archive/tasks/todo.md).

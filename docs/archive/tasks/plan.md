@@ -1,19 +1,19 @@
 # Implementation plan
 
-Current work (2 November 2026): [free Cloudflare compatibility proof](../docs/cloudflare-compatibility.md).
+Current work (2 November 2026): [free Cloudflare compatibility proof](../../cloudflare-compatibility.md).
 Preserve the existing app and $2 provider cap, validate workerd/browser behavior in
 an isolated environment, then open a focused PR. `perplexity.jacked.dev` is the
 eventual production hostname; DNS, paid upgrades and production cutover are outside
 the initial proof. Full paid activation requires the separate gates in that record.
 
-Current work (1 November 2026): [bounded Deep Research](../docs/deep-research.md) on the [durable paid-job foundation](durable-jobs-and-billing.md),
+Current work (1 November 2026): [bounded Deep Research](../../deep-research.md) on the [durable paid-job foundation](durable-jobs-and-billing.md),
 with job/step accounting, replay, cancellation/recovery and Razorpay test-mode access.
 The following earlier status is historical; the release checklist and current work
 record distinguish implemented foundations from enabled production features.
 
 Status: T01–T03, T05–T11 and the requested T18–T20 operational slices are implemented and verified locally. T18–T20 reuse T11 boundaries ahead of T12–T17; those product features remain open. T21 adds a versioned synthetic corpus, offline critical/citation checks, local manual-result scoring and aggregate CI reporting. Its human/live quality baseline, harmful-completion measurement and paid cost/latency remain pending. T04 retains its deployed-preview check. The next product slice is T12 intent-preserving planning, then T13 contextual follow-ups; the next operational implementation is T22 deletion and retention. Deployment and operational release gates remain open; [todo.md](todo.md) is the canonical checklist.
 
-Read [the system design](../docs/system-design.md), [authentication](../docs/authentication.md), [billing and entitlements](../docs/billing-and-entitlements.md), [the safety policy](../docs/safety-policy.md) and [the capability map](../CAPABILITY-MAP.md) before implementing. [todo.md](todo.md) is the canonical build checklist.
+Read [the system design](../../system-design.md), [authentication](../../authentication.md), [billing and entitlements](../../billing-and-entitlements.md), [the safety policy](../../safety-policy.md) and [the capability map](../../../CAPABILITY-MAP.md) before implementing. [todo.md](todo.md) is the canonical build checklist.
 
 ## What to build first
 
@@ -47,7 +47,7 @@ All application-specific defaults below are proposals. The named core stack come
 9. **Domestic billing:** Razorpay first, verified server-side paid periods and idempotent credit grants. Model selection is a server-entitled catalog with visible fixed answer-credit costs.
 10. **Low scale, full lifecycle:** Postgres counters/ledgers and scheduled reconciliation are sufficient. Anonymous abuse cost, webhooks, refunds and session revocation remain testable requirements.
 
-Rationale and consequences are recorded in [ADR-0001](../docs/decisions/0001-guarded-query-pipeline.md).
+Rationale and consequences are recorded in [ADR-0001](../../decisions/0001-guarded-query-pipeline.md).
 
 ## Milestone A: foundation and private admission
 
@@ -55,7 +55,7 @@ Tasks T01–T05 establish a pinned toolchain, server-owned contracts, versioned 
 
 Setup choices to record in T01: compatible stable package versions including Better Auth, Google OAuth configuration, evaluated OpenRouter model IDs, provider privacy settings, Neon region, deployment region and hosting request limits. Better Auth is now chosen. Razorpay test/live activation is handled in the monetization milestone.
 
-Use separate local/test/preview/prod credentials. An `.env.example` documents names only. Development Neon and Google OAuth resources now exist; secrets remain in ignored `.env.local`. Capped provider verification keys and isolated production Neon now exist; see the [production setup inventory](../docs/production-setup.md). Production OAuth, paid-model verification and Vercel deployment remain pending.
+Use separate local/test/preview/prod credentials. An `.env.example` documents names only. Development Neon and Google OAuth resources now exist; secrets remain in ignored `.env.local`. Capped provider verification keys and isolated production Neon now exist; see the [production setup inventory](../production-setup.md). Production OAuth, paid-model verification and Vercel deployment remain pending.
 
 Checkpoint: a Google-signed-in user can create/reload a private empty conversation; a different user cannot read it; duplicate admission cannot reserve budget twice. All AI work remains disabled until the next milestone's guards exist.
 

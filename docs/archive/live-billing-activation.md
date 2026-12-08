@@ -3,7 +3,7 @@
 Status: **production pilot implementation staged; purchases closed**. This document is not
 authorization to increase spending, buy a hosting plan or enable checkout.
 
-Current execution record: [Cloudflare paid pilot](../tasks/cloudflare-paid-pilot.md).
+Current execution record: [Cloudflare paid pilot](tasks/cloudflare-paid-pilot.md).
 PR #23 is merged; Workers Paid is active. Production configuration now supports
 the pinned Cloudflare origin, production job mode, a one-customer funding/worker
 health gate, one monthly cycle without automatic renewal, independent minute

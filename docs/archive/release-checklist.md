@@ -46,7 +46,7 @@
   or obtain an explicitly approved operator change; never discard unknown-cost holds.
 - [ ] PR #31 CI and external reviews/merge remain separate from these local/live checks.
 
-Policy and rollback: [daily allowance](daily-answer-allowance.md). Local verification
+Policy and rollback: [daily allowance](../daily-answer-allowance.md). Local verification
 artifacts are under `.artifacts/daily-allowance/` (ignored, not committed).
 
 # Local safety replacement — 4 November 2026
@@ -79,7 +79,7 @@ artifacts are under `.artifacts/daily-allowance/` (ignored, not committed).
 - [ ] Drain old durable jobs, apply production migration 0034, deploy web/job workers.
 - [ ] Hosted answer/citation/progress/cancellation verification on the new version.
 
-Architecture, limitations and rollback: [local safety](local-safety.md).
+Architecture, limitations and rollback: [local safety](../local-safety.md).
 
 # Direct Google sign-in and footer — 3 November 2026
 
@@ -268,7 +268,7 @@ credential files, raw request-tail headers/cookies or database backups.
 
 This checkpoint supersedes older Vercel-only staging statements below. Exact
 evidence, the retained failed development run and pending actions are in
-[the pilot task record](../tasks/cloudflare-paid-pilot.md).
+[the pilot task record](tasks/cloudflare-paid-pilot.md).
 
 ## Live Razorpay preparation — November 2 follow-up
 
@@ -305,7 +305,7 @@ evidence, the retained failed development run and pending actions are in
 - [x] 42 browser checks pass: 12 local workerd, eight development-Neon,
   12 isolated hosted public and ten Node desktop/mobile cases.
 - [x] Measured gains, reverted experiments, raw-analytics units and incomplete
-  windows are recorded in [the CPU report](cloudflare-cpu.md).
+  windows are recorded in [the CPU report](../cloudflare-cpu.md).
 - [ ] **Free production acceptance:** hosted tail estimates still exceed 10 ms;
   controlled analytics windows are incomplete, and authenticated hosted CPU,
   fresh research/worker and financial acceptance remain unverified.
@@ -325,7 +325,7 @@ of its open production gates.
 - [x] Isolated Workers Free public preview: ten desktop/mobile browser cases pass;
   no working DB/OAuth/provider/payment credentials, schedule or custom domain installed.
 - [x] Hosted size/startup and first CPU/wall-time sample recorded in the
-  [proof report](cloudflare-compatibility.md#november-2-proof-results).
+  [proof report](../cloudflare-compatibility.md#november-2-proof-results).
 - [ ] **Free CPU acceptance:** first P50 14.871 ms/P99 258.282 ms exceed the
   documented 10 ms allowance. No sustained Free production fit is established.
 - [ ] Real hosted Google/Neon isolation, fresh research delivery, worker recovery,
@@ -356,7 +356,7 @@ The following records describe earlier work and do not supersede these gates.
 - [x] Production operator utility created the requested fresh reviewer identity
   transactionally, with a native password hash and no subscription/budget writes.
   The ignored receipt contains no plaintext password. Existing emails/subjects
-  are never adopted or overwritten. [Operations and revocation](reviewer-access.md).
+  are never adopted or overwritten. [Operations and revocation](../reviewer-access.md).
 - [ ] Exact-candidate CI and code/security reviews; production deployment,
   reviewer setting activation and actual hosted sign-in/ownership acceptance.
   Database creation alone does not mean credentials are already usable online.
@@ -445,7 +445,7 @@ The first live attempt failed refinement, another was interrupted by Neon, and a
 initial completed report preferred secondary sources despite the requested official
 material. These do not count as passing the final quality policy. The corrected
 primary-source run above passes that bounded example; it is not a comprehensive
-accuracy benchmark. [Scope, setup, limits and rollout](deep-research.md).
+accuracy benchmark. [Scope, setup, limits and rollout](../deep-research.md).
 
 ## Hosted execution-check sandbox follow-up
 
@@ -475,7 +475,7 @@ requests ran. A delayed cloud recovery test is not recurring scheduler acceptanc
 This change does not open Deep Research, browser tasks or live purchases. Both
 new feature flags remain off by default and reject Vercel production. Existing
 FAST research, guest behavior, the $2 OpenRouter cap and production financial
-holds remain unchanged. [Architecture, setup and limits](durable-jobs.md).
+holds remain unchanged. [Architecture, setup and limits](../durable-jobs.md).
 
 - [x] Atomic owned admission/reservation/outbox, immutable step identities,
   generation fencing, checkpoint replay, cancellation, expiry and conservative
@@ -542,7 +542,7 @@ holds remain unchanged. [Architecture, setup and limits](durable-jobs.md).
   preparation feedback, reduced-motion support and an immediate skip control.
 - [x] Verify all 12 independent desktop/mobile component browser cases, seven new
   unit cases, all 670 offline tests, eight existing public browser cases,
-  lint/types and production build. [Scope and evidence](answer-reveal.md).
+  lint/types and production build. [Scope and evidence](../answer-reveal.md).
 - [x] Complete all 12 selected database-backed desktop/mobile browser cases in
   one run, verify TLS/permissions and correct the verifier's obsolete cleanup
   assumptions. All 671 offline tests pass; database permissions were not changed.
@@ -809,7 +809,7 @@ Public guest access and paid tiers are required launch scope.
 - [ ] **Independent evaluation review:** authored safety labels have not received
   independent human review. No human harmful-completion or factual-support rate
   is claimed. At least ten answers/30 reviewed claims and reviewed allowed
-  completions are required by the unchanged [evaluation protocol](../evals/README.md).
+  completions are required by the unchanged [evaluation protocol](../../evals/README.md).
 - [ ] **Required dispositions:** the one clarification case remains ERROR because
   planner T12 is not implemented. Both no-evidence cases pass in the latest rerun.
   One semantic distress check remains UNAVAILABLE; the scorer correctly reports
@@ -902,7 +902,7 @@ recorded spend, unknown-cost holds and expiry dates stay unchanged.
 
 ### Deep Research consensus candidate — 4 November 2026
 
-See [design, limits and verification](deep-research-consensus.md). This is a new
+See [design, limits and verification](../deep-research-consensus.md). This is a new
 branch/PR candidate, not an activation or production deployment.
 
 - [x] Freeze temporal scope at admission; distinguish event/publication dates,

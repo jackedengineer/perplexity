@@ -1,6 +1,6 @@
 # Plan: Memory v1
 
-Spec: [`docs/memory-spec.md`](../docs/memory-spec.md). Branch: `feature/memory-v1`, one commit per task. Tasks: [`tasks/memory-todo.md`](memory-todo.md).
+Spec: [`docs/memory-spec.md`](../../memory-spec.md). Branch: `feature/memory-v1`, one commit per task. Tasks: [`tasks/memory-todo.md`](memory-todo.md).
 
 ## Approach
 

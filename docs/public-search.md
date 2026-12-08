@@ -170,7 +170,7 @@ anonymous usage, billing and deployed-preview verification remain future gates.
 
 ## Follow-up review and interface verification
 
-The subsequent [launch review](launch-review.md) records the three PR findings
+The subsequent [launch review](archive/launch-review.md) records the three PR findings
 and regression fixes: serialize rename against active admission, recover existing
 intents without provider configuration, and hide Stop while only polling status.
 It also corrects reference typography to measured 16px/26px body text, improves

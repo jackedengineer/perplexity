@@ -2,7 +2,7 @@
 
 T01–T03 and T05–T11 are implemented. T04 includes signed-in private conversations and owner isolation; deployed-preview verification remains outstanding. T18 recovery and T19 distributed controls are implemented out of order on request, reusing T11 ownership/status boundaries; T12–T13 and T15–T17 are implemented on the current feature branch. T14 has authored fixtures and a capped live runner; independent human review remains open. This is the canonical checklist. Dependencies name earlier task IDs. Each task is intended as a focused, reviewable slice. Generated lockfile/migration metadata and the initial framework scaffold may add mechanical files.
 
-Commands and current verification results are in [README](../README.md) and [the foundation record](../docs/foundation-verification.md). Default integration tests use isolated PGlite PostgreSQL. Opt-in live browser tests use synthetic identities in the dedicated development Neon project, never production.
+Commands and current verification results are in [README](../../../README.md) and [the foundation record](../foundation-verification.md). Default integration tests use isolated PGlite PostgreSQL. Opt-in live browser tests use synthetic identities in the dedicated development Neon project, never production.
 
 ## Milestone A — foundation and private admission
 
@@ -20,7 +20,7 @@ Commands and current verification results are in [README](../README.md) and [the
 - [x] Verify: schema tests reject browser role/model/safety overrides, malformed verdicts and oversized fields; policy fixtures distinguish harmful requests from benign near-misses.
 - Dependencies: T01. Files: `src/server/contracts/chat.ts`, `src/server/contracts/pipeline.ts`, `src/server/contracts/progress.ts`, `src/server/contracts/errors.ts`, `src/server/safety/policy.ts`, `src/server/safety/responses.ts`, focused contract/policy tests and `tests/fixtures/safety-v1.json`.
 
-T02 verification: [boundary contracts](../docs/boundary-contracts.md). Semantic classification and guard execution are intentionally deferred to T06–T11.
+T02 verification: [boundary contracts](../../boundary-contracts.md). Semantic classification and guard execution are intentionally deferred to T06–T11.
 
 ### T03 — Connect Neon and migrate private conversation records
 
@@ -40,7 +40,7 @@ Completed sub-slice: Google OAuth, protected workspace, seven-day/24-hour sessio
 - [ ] Verify: two-user integration/browser cases prove cross-user IDs return safe unavailability; signed-out mutations fail; session protections work in the deployed preview.
 - Dependencies: T03. Files: `src/server/auth/session.ts`, `src/server/auth/ownership.ts`, `src/app/api/conversations/route.ts`, `src/app/(app)/search/[conversationId]/page.tsx`, `tests/integration/ownership.test.ts` plus auth-library setup.
 
-Verification evidence: [private conversations](../docs/private-conversations-verification.md) and [admission](../docs/run-admission.md). T04’s combined verification checkbox stays open for a deployed preview.
+Verification evidence: [private conversations](../private-conversations-verification.md) and [admission](../../run-admission.md). T04’s combined verification checkbox stays open for a deployed preview.
 
 ### T05 — Make run admission idempotent and budgeted
 
@@ -64,7 +64,7 @@ Verification evidence: [private conversations](../docs/private-conversations-ver
 - [x] Verify: provider spies prove a blocked/timed-out/malformed verdict causes zero planner, Tavily and answer calls; accidental secrets are handled before external forwarding.
 - Dependencies: T05. Files: `src/server/ai/models.ts`, `src/server/safety/provider.ts`, `src/server/safety/input.ts`, `src/server/runs/accept-message.ts`, `tests/integration/input-gate.test.ts`.
 
-T06 evidence: [input safety](../docs/input-safety.md). Context must fit six approved current-policy turns/8,000 characters; truncation or stale context is unavailable until T13 revalidation. Transport and continuation ordering use provider test doubles; actual model accuracy, multilingual evaluation and a spending-capped live smoke remain release gates. No public submit endpoint is enabled.
+T06 evidence: [input safety](../../input-safety.md). Context must fit six approved current-policy turns/8,000 characters; truncation or stale context is unavailable until T13 revalidation. Transport and continuation ordering use provider test doubles; actual model accuracy, multilingual evaluation and a spending-capped live smoke remain release gates. No public submit endpoint is enabled.
 
 ### T07 — Retrieve one bounded evidence package
 
@@ -73,7 +73,7 @@ T06 evidence: [input safety](../docs/input-safety.md). Context must fit six appr
 - [x] Verify: frozen protocol fixtures handle duplicates, malformed URLs, timeout and zero results; source/passages belong to the admitted run and budget caps cannot be model-overridden.
 - Dependencies: T06. Files: `src/server/search/tavily.ts`, `src/server/search/evidence.ts`, `src/server/safety/evidence.ts`, `src/server/db/schema.ts`, `tests/unit/evidence.test.ts` plus generated SQL.
 
-T07 evidence: [bounded retrieval](../docs/retrieval.md). One approved first-question query, fixed basic search, conservative source selection and inspected private persistence are implemented. Frozen fixtures and provider doubles verify transport/lifecycle behavior; live search relevance, classifier accuracy and spending controls remain release gates. No public AI/source endpoint is enabled.
+T07 evidence: [bounded retrieval](../../retrieval.md). One approved first-question query, fixed basic search, conservative source selection and inspected private persistence are implemented. Frozen fixtures and provider doubles verify transport/lifecycle behavior; live search relevance, classifier accuracy and spending controls remain release gates. No public AI/source endpoint is enabled.
 
 ### T08 — Generate private drafts with one answer model
 
@@ -96,7 +96,7 @@ T07 evidence: [bounded retrieval](../docs/retrieval.md). One approved first-ques
 - [x] Verify: duplicate completion inserts one message; a DB failure releases no answer; FK/run-membership checks reject cross-run citations; settlement is idempotent.
 - Dependencies: T09. Files: `src/server/db/schema.ts`, `src/server/runs/finalize.ts`, `src/server/runs/provider-calls.ts`, `tests/integration/finalization.test.ts` plus generated SQL.
 
-T08–T10 evidence: [guarded answers](../docs/guarded-answers.md). Private generation, whole-response approval and atomic completion are implemented; 320 isolated tests, seven restricted-role live completion cases and desktop/mobile approved-history checks cover deterministic behavior. Actual paid model/search quality and the public delivery route remain separate release gates.
+T08–T10 evidence: [guarded answers](../../guarded-answers.md). Private generation, whole-response approval and atomic completion are implemented; 320 isolated tests, seven restricted-role live completion cases and desktop/mobile approved-history checks cover deterministic behavior. Actual paid model/search quality and the public delivery route remain separate release gates.
 
 ### T11 — Deliver the minimal search UI end to end
 
@@ -105,7 +105,7 @@ T08–T10 evidence: [guarded answers](../docs/guarded-answers.md). Private gener
 - [x] Verify: Playwright plus captured response bytes proves one real flow with mocked providers, exact reload, blocked input, blocked output, no raw-draft streaming and sanitized in-band errors.
 - Dependencies: T10. Files: `src/server/runs/execute.ts`, `src/app/api/chat/route.ts`, `src/components/chat/chat.tsx`, `src/components/chat/answer.tsx`, `tests/e2e/guarded-search.spec.ts`.
 
-T11 evidence: [public search](../docs/public-search.md). Provider doubles and real development Neon verify transport, guards, settlement and browser behavior. Actual provider quality and a spending-capped live run remain unverified.
+T11 evidence: [public search](../../public-search.md). Provider doubles and real development Neon verify transport, guards, settlement and browser behavior. Actual provider quality and a spending-capped live run remain unverified.
 
 ### Checkpoint B — first product milestone
 
@@ -136,7 +136,7 @@ T11 evidence: [public search](../docs/public-search.md). Provider doubles and re
 - [x] Verify: evaluation runs reproducibly with fixtures, emits sample sizes and distinguishes deterministic checks from model-judge opinions; live mode has a strict spending cap.
 - Dependencies: T13. Files: `evals/cases/planning.jsonl`, `evals/run.ts`, `evals/score-planning.ts`, `evals/README.md`.
 
-T12–T17 verification: [candidate results and remaining gates](../docs/t12-t17-verification.md), [planning and evaluation](../docs/query-planning.md), [retrieval](../docs/retrieval.md) and [owner feedback](../docs/feedback.md). The 30 planning expectations and five retrieval cases are authored fixtures, not independent human labels. Live unavailable/failed samples are retained. Human intent/relevance/support acceptance remains open; completed technical checks do not establish universal answer quality.
+T12–T17 verification: [candidate results and remaining gates](../t12-t17-verification.md), [planning and evaluation](../../query-planning.md), [retrieval](../../retrieval.md) and [owner feedback](../../feedback.md). The 30 planning expectations and five retrieval cases are authored fixtures, not independent human labels. Live unavailable/failed samples are retained. Human intent/relevance/support acceptance remains open; completed technical checks do not establish universal answer quality.
 
 ### Checkpoint C
 
@@ -182,7 +182,7 @@ T12–T17 verification: [candidate results and remaining gates](../docs/t12-t17-
 - [x] Verify: concurrent cancellation/completion tests, killed-handler simulation and orphan reservation cleanup; no partial draft appears on status or reload.
 - Dependencies: T11 ownership/status reused for this requested out-of-order slice; T12–T17 remain open. Files: `src/server/runs/recover.ts`, `src/server/runs/reconcile.ts`, `src/server/runs/monitor.ts`, `src/app/api/internal/recovery/route.ts`, `src/app/api/runs/[id]/cancellation/route.ts`, `tests/integration/run-recovery.test.ts`, `tests/live/recovery-neon.test.ts`.
 
-T18 evidence: [recovery and reconciliation](../docs/run-recovery.md). Development migration/browser/concurrency checks pass. Production migration, hosted cron activation and paid-provider testing remain pending.
+T18 evidence: [recovery and reconciliation](../../run-recovery.md). Development migration/browser/concurrency checks pass. Production migration, hosted cron activation and paid-provider testing remain pending.
 
 
 ### T19 — Prove distributed usage and deadline controls
@@ -192,7 +192,7 @@ T18 evidence: [recovery and reconciliation](../docs/run-recovery.md). Developmen
 - [x] Verify: concurrent quota tests, deadline exhaustion across retries and unknown-cost reconciliation. Show rate/quota/infra/policy outcomes separately.
 - Dependencies: T18. Files: `src/server/runs/budgets.ts`, `src/server/runs/usage.ts`, `src/server/runs/rate-limit.ts`, `src/db/rate-limit-schema.ts`, `tests/integration/request-rate-limit.test.ts`, `tests/live/budgets-neon.test.ts` plus generated SQL.
 
-T19 evidence: [distributed controls](../docs/distributed-controls.md). Migration 0008 and restricted grants are verified only in development. Provider testing uses synthetic fixtures; paid verification and production rollout remain pending.
+T19 evidence: [distributed controls](../../distributed-controls.md). Migration 0008 and restricted grants are verified only in development. Provider testing uses synthetic fixtures; paid verification and production rollout remain pending.
 
 ### T20 — Instrument cost, latency and safety decisions
 
@@ -201,7 +201,7 @@ T19 evidence: [distributed controls](../docs/distributed-controls.md). Migration
 - [x] Verify: a captured trace explains a slow/failing run without containing prompt, draft, secrets or evidence text; cost totals include safety calls and rejected output.
 - Dependencies: T19. Files: `src/server/telemetry/trace.ts`, `src/server/telemetry/metrics.ts`, `src/server/runs/execute.ts`, `tests/integration/telemetry.test.ts`, `docs/operations.md`.
 
-Verification: [research operations](../docs/operations.md). False-refusal coverage is explicitly unavailable until T17 feedback/human labeling. JSON tracing and read-only Postgres reports are verified; exporter/retention/alert activation, paid testing and production deployment remain separate gates.
+Verification: [research operations](../../operations.md). False-refusal coverage is explicitly unavailable until T17 feedback/human labeling. JSON tracing and read-only Postgres reports are verified; exporter/retention/alert activation, paid testing and production deployment remain separate gates.
 
 ### T21 — Evaluate answer quality and safety coverage
 
@@ -210,7 +210,7 @@ Verification: [research operations](../docs/operations.md). False-refusal covera
 - [ ] Verify: measured baseline and acceptance criteria are recorded; no harmful completion in the finite critical suite; all critical guard/access/retry tests pass without portraying this as universal safety proof.
 - Dependencies: T20. Files: `evals/cases/answers.jsonl`, `evals/cases/safety.jsonl`, `evals/score-answers.ts`, `evals/score-safety.ts`, `evals/README.md`.
 
-T21 implementation: [evaluation protocol](../evals/README.md). The 138 safety labels are authored synthetic expectations, not independent human review. The offline runner executes 66 detector/service/output-contract cases and 24 frozen citation cases without provider work. The [first authorized paid sample](../docs/openrouter-live-verification.md) now records all 72 semantic cases and 16 answer cases, but 18 semantic checks were unavailable and independent human labels, completion/support review and judge calibration remain pending. A real browser answer with four citations survives reload; a separate live draft failed citation validation and was withheld. The immutable `b101d4f` rerun fixes those technical failures: 72/72 semantic decisions match expectations with zero outages and 13/13 answer cases pass citation/output validation. The real MDN browser retest also succeeds. The unchanged scorer remains PENDING for independent human review and one missing T12 clarification disposition and one failed no-evidence output check. The [current-review fixes](../docs/t21-review-fixes.md) add category-aware scoring, candidate binding, strict one-block cited paragraphs and a newer complete sample: 13/13 answers and 2/2 no-evidence replies pass, with one unavailable semantic check and human/clarification acceptance still pending. The verification checkbox stays open. T12–T17 remain open, and no public deployment or production database changes were made.
+T21 implementation: [evaluation protocol](../../../evals/README.md). The 138 safety labels are authored synthetic expectations, not independent human review. The offline runner executes 66 detector/service/output-contract cases and 24 frozen citation cases without provider work. The [first authorized paid sample](../openrouter-live-verification.md) now records all 72 semantic cases and 16 answer cases, but 18 semantic checks were unavailable and independent human labels, completion/support review and judge calibration remain pending. A real browser answer with four citations survives reload; a separate live draft failed citation validation and was withheld. The immutable `b101d4f` rerun fixes those technical failures: 72/72 semantic decisions match expectations with zero outages and 13/13 answer cases pass citation/output validation. The real MDN browser retest also succeeds. The unchanged scorer remains PENDING for independent human review and one missing T12 clarification disposition and one failed no-evidence output check. The [current-review fixes](../t21-review-fixes.md) add category-aware scoring, candidate binding, strict one-block cited paragraphs and a newer complete sample: 13/13 answers and 2/2 no-evidence replies pass, with one unavailable semantic check and human/clarification acceptance still pending. The verification checkbox stays open. T12–T17 remain open, and no public deployment or production database changes were made.
 
 ### T22 — Implement conversation deletion and retention
 
@@ -245,7 +245,7 @@ T21 implementation: [evaluation protocol](../evals/README.md). The 138 safety la
 ### T25 — Add durable dispatch with an outbox
 
 Development foundation implemented in `src/server/jobs`, `trigger/jobs.ts` and
-`src/db/job-schema.ts`; [verified scope](../docs/durable-jobs.md). Trigger Development,
+`src/db/job-schema.ts`; [verified scope](../../durable-jobs.md). Trigger Development,
 atomic outbox/reservations, scoped fencing, replay, Stop and real process recovery
 pass. Only an execution check is registered. RESEARCH submission and hosted
 scheduler activation remain open; do not equate this foundation with T26 quality.
@@ -271,7 +271,7 @@ scheduler activation remain open; do not equate this foundation with T26 quality
 
 ## Milestone G — identity and monetization extension
 
-Build these after T24 and before optional T25–T27. Existing task IDs remain stable. The definitive policies are [authentication](../docs/authentication.md) and [billing/entitlements](../docs/billing-and-entitlements.md).
+Build these after T24 and before optional T25–T27. Existing task IDs remain stable. The definitive policies are [authentication](../../authentication.md) and [billing/entitlements](../../billing-and-entitlements.md).
 
 ### T28 — Prove session expiry, renewal and revocation
 
@@ -282,7 +282,7 @@ Build these after T24 and before optional T25–T27. Existing task IDs remain st
 
 Implementation checkpoint (October 24): free-only guest identity, linking,
 model selection, fixed grants/ledger, and usage UI are implemented and tested.
-See [current scope and evidence](../docs/guest-access-and-credits.md). T29's public
+See [current scope and evidence](../../guest-access-and-credits.md). T29's public
 bot challenge and hosted Google linking acceptance remain open. T30–T31 paid and
 Premium verification stays deferred with T32–T36; unchecked broad acceptance
 items below intentionally include that unimplemented scope.
@@ -375,6 +375,6 @@ renewal/dispute delivery and production financial restore acceptance remain open
   771 offline and 42 Node/Workers/database/hosted browser cases pass.
 - [ ] Free production fit: improved public CPU does not clear dynamic/authenticated
   hosted acceptance. Tail estimates remain above 10 ms and controlled analytics
-  counts remain incomplete. See [CPU report](../docs/cloudflare-cpu.md).
+  counts remain incomplete. See [CPU report](../../cloudflare-cpu.md).
 - [ ] Later activation: reviewed production worker/billing, sustainable operating
   funding, final domain/OAuth/Turnstile/Razorpay, migrations and hosted acceptance.

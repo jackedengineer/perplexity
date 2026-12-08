@@ -90,16 +90,16 @@ must be recorded honestly if credentials or merchant activation remain unavailab
 - PR #18 CI and both final reviews passed and it merged as `fdfd03b`. Hosted TEST
   provider delivery, cloud execution/cancellation and delayed recovery subsequently
   passed; recurring scheduling, full billing lifecycle and paid executors remain
-  gated. [Hosted follow-up](../docs/hosted-sandbox-verification.md).
+  gated. [Hosted follow-up](../hosted-sandbox-verification.md).
 - [x] Focused implementation commits pushed to the requested GitHub repository.
 - [x] Open [PR #18](https://github.com/jackedengineer/perplexity/pull/18) with verification and explicit release gates; merged after CI and both final reviews passed.
 
-Detailed evidence and limitations: [release checklist](../docs/release-checklist.md).
+Detailed evidence and limitations: [release checklist](../release-checklist.md).
 
 ## Deep Research follow-up
 
 The bounded research executor, automatic dispatch and deadline-bounded recovery
-extension is implemented in [Deep Research v1](../docs/deep-research.md). It retains
+extension is implemented in [Deep Research v1](../../deep-research.md). It retains
 TEST-only entitlement and development database guards; no LIVE paid activation or
 browser-task executor is implied. Current acceptance and pending hosted gates are
-recorded in the [release checklist](../docs/release-checklist.md).
+recorded in the [release checklist](../release-checklist.md).
