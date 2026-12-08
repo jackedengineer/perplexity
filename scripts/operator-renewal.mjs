@@ -9,7 +9,9 @@ export function renewalEnd(key,now=Date.now()){
  if(typeof key.limit!=='number'||!Number.isFinite(key.limit)||key.limit<=0||key.limit>2||!resets||!Number.isFinite(key.limit_remaining)||key.limit_remaining<0.05)throw new Error('Expected a key capped at $2 or less, non-resetting or daily, with reservation capacity');
  const expiry=new Date(key.expires_at).getTime();
  if(!Number.isFinite(expiry)||expiry<=now+60000)throw new Error('Key expiry must be renewed first');
- return new Date(Math.min(expiry,now+7*dayMs));
+ // The window runs to the key's own expiry. The key's cap of $2 or less and the period ceiling
+ // bound the spend; an expired key stops answers whatever the window says.
+ return new Date(expiry);
 }
 
 // Continue the existing schedule of whole UTC days. Stretching the active window instead

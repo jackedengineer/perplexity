@@ -229,3 +229,20 @@ Rules:
 Expected idle cost: the hourly tick wakes compute for about 5.6 minutes, roughly 17 CU-hours a month.
 
 To check: Neon console → Monitoring → System operations should show a start and a suspend every hour. In Cloudflare, a quiet hour should show about 15 subrequests.
+
+## Renewing the research budget
+
+Answers are offered only while an operator budget period and a daily window are active for `RUN_OPERATOR_BUDGET_KEY`. Without them the composer shows "Answers are temporarily paused". This happened from 12 November to 8 December 2026, when the OpenRouter key and the period ended together.
+
+`scripts/renew-operator-window.mjs` extends the period to the **OpenRouter key's expiry** and adds one daily window per UTC day up to it. It is a dry run unless `--apply` is passed:
+
+```bash
+PERPLEX_DB_ENV_FILE=.env.launch.local PERPLEX_DB_EXPECTED_HOST=<production host> node scripts/renew-operator-window.mjs --apply
+```
+
+It refuses when:
+
+- the key is expired, has no expiry, is capped above $2, resets other than daily, or has under $0.05 left;
+- the period has under $0.05 of its ceiling left. The ceiling is cumulative across renewals, so a used-up period needs a new budget, not a renewal.
+
+Until December 2026 each renewal covered at most 7 days. It now runs to the key's expiry, so the key's own cap and expiry are the outer limits: keep the cap at $2 or less, and renew the key (then run the script) before it expires.

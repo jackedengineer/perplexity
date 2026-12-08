@@ -62,6 +62,17 @@ it('keeps the approved day limit when renewing after the whole schedule has expi
   expect(active.map(r=>r.kind).sort()).toEqual(['DAY','PERIOD']);expect(active.find(r=>r.kind==='DAY')?.limit).toBe('1000000');
  }
 });
+it('covers every day of a months-long renewal, the length of a key that expires far ahead',async()=>{
+ await seedCalendarDays();
+ const end='2027-03-08T07:23:00.002Z',result=await renew(end);
+ expect(result).toMatchObject({applied:true,dayLimitMicroUsd:'1000000',periodCeilingMicroUsd:'1700000',existingSpendAndHoldsPreserved:true});
+ expect(result.dayWindowsAdded).toBe(Math.ceil((Date.parse(end)-Date.parse('2026-11-13T00:00:00.000Z'))/(24*hour)));
+ for(let time=now;time<Date.parse(end);time+=6*hour){
+  const active=await activeAt(time);
+  expect(active.map(r=>r.kind).sort()).toEqual(['DAY','PERIOD']);
+ }
+ expect(await activeAt(Date.parse(end))).toEqual([]);
+});
 it('uses the lower default only when no day window has ever existed',async()=>{
  await bucket('PERIOD','2026-11-02T00:00:00.000Z','2026-11-07T00:00:00.000Z',1700000n);
  expect(await renew('2026-11-08T00:00:00.000Z')).toMatchObject({dayLimitMicroUsd:'400000'});
@@ -74,10 +85,10 @@ it.each([
 ])('refuses %s and changes nothing',async(_name,seed,endsAt,message)=>{
  await seed();const before=await rows();await expect(renew(endsAt)).rejects.toThrow(message);expect(await rows()).toEqual(before);
 });
-it('accepts capped non-resetting or daily keys and caps the period at seven days or the key expiry',()=>{
+it('accepts capped non-resetting or daily keys and ends the period at the key expiry',()=>{
  const metadata=(change:Record<string,unknown>={})=>({limit:1,limit_reset:'daily',limit_remaining:.9,expires_at:'2027-01-01T00:00:00.000Z',...change});
- expect(renewalEnd(metadata(),now).getTime()).toBe(now+7*24*hour);
- expect(renewalEnd(metadata({limit_reset:null}),now).getTime()).toBe(now+7*24*hour);
+ expect(renewalEnd(metadata(),now)).toEqual(new Date('2027-01-01T00:00:00.000Z'));
+ expect(renewalEnd(metadata({limit_reset:null}),now)).toEqual(new Date('2027-01-01T00:00:00.000Z'));
  expect(renewalEnd(metadata({expires_at:'2026-11-08T00:00:00.000Z'}),now)).toEqual(new Date('2026-11-08T00:00:00.000Z'));
  for(const bad of [{limit:3},{limit:null},{limit_reset:'monthly'},{limit_remaining:.01}])expect(()=>renewalEnd(metadata(bad),now)).toThrow(/capped/u);
  for(const bad of [{expires_at:null},{expires_at:iso(now+1000)}])expect(()=>renewalEnd(metadata(bad),now)).toThrow(/expiry/u);
