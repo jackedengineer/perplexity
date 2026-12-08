@@ -108,10 +108,14 @@ test('visitor policies stay at the bottom and OAuth errors stay in the workspace
   await page.setViewportSize({width:390,height});
   const footer=page.locator('.visitor-policy-footer');
   await expect(footer.getByRole('link',{name:'Privacy',exact:true})).toBeVisible();
-  const box=await footer.boundingBox(),composer=await page.locator('.question-composer').boundingBox();
-  expect(box!.y+box!.height).toBeLessThanOrEqual(height);
-  expect(box!.y+box!.height).toBeGreaterThanOrEqual(height-16);
-  expect(composer!.y+composer!.height).toBeLessThanOrEqual(box!.y);
+  // Retried: a single measurement taken in the first milliseconds after the resize can land
+  // before the page has settled at the new size. A footer that stays misplaced still fails.
+  await expect(async()=>{
+   const box=await footer.boundingBox(),composer=await page.locator('.question-composer').boundingBox();
+   expect(box!.y+box!.height).toBeLessThanOrEqual(height);
+   expect(box!.y+box!.height).toBeGreaterThanOrEqual(height-16);
+   expect(composer!.y+composer!.height).toBeLessThanOrEqual(box!.y);
+  }).toPass({timeout:5000});
  }
 });
 
