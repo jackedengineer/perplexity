@@ -73,6 +73,13 @@ it('covers every day of a months-long renewal, the length of a key that expires 
  }
  expect(await activeAt(Date.parse(end))).toEqual([]);
 });
+it('adds every day of a months-long renewal in one statement, so admissions do not wait on a round trip per day',async()=>{
+ await seedCalendarDays();
+ const statements:string[]=[],counting={query:(text:string,values?:unknown[])=>{statements.push(text);return pg.query(text,values);}};
+ const result=await renewOperatorWindow(counting,{budgetKey:key,endsAt:new Date('2027-03-08T07:23:00.002Z'),apply:true,now});
+ expect(result.dayWindowsAdded).toBeGreaterThan(100);
+ expect(statements.filter(text=>text.startsWith('INSERT'))).toHaveLength(1);
+});
 it('uses the lower default only when no day window has ever existed',async()=>{
  await bucket('PERIOD','2026-11-02T00:00:00.000Z','2026-11-07T00:00:00.000Z',1700000n);
  expect(await renew('2026-11-08T00:00:00.000Z')).toMatchObject({dayLimitMicroUsd:'400000'});

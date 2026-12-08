@@ -47,7 +47,10 @@ export async function renewOperatorWindow(client,{budgetKey,endsAt,apply=false,n
   if(apply) {
    await client.query('UPDATE operator_usage_buckets SET ends_at=$1 WHERE id=$2',[endsAt.toISOString(),period.id]);
    if(plan.extend)await client.query('UPDATE operator_usage_buckets SET ends_at=$1 WHERE id=$2',[plan.extend.endsAt.toISOString(),plan.extend.id]);
-   for(const day of plan.insert)await client.query("INSERT INTO operator_usage_buckets (budget_key,kind,starts_at,ends_at,provider_limit_micro_usd) VALUES ($1,'DAY',$2,$3,$4)",[budgetKey,day.startsAt.toISOString(),day.endsAt.toISOString(),day.limit.toString()]);
+   // One statement for every new day: admissions wait on the day lock held here, so a
+   // months-long renewal must not spend a round trip per window.
+   if(plan.insert.length)await client.query("INSERT INTO operator_usage_buckets (budget_key,kind,starts_at,ends_at,provider_limit_micro_usd) SELECT $1,'DAY',d.starts_at,d.ends_at,d.provider_limit FROM unnest($2::timestamptz[],$3::timestamptz[],$4::bigint[]) AS d(starts_at,ends_at,provider_limit)",
+    [budgetKey,plan.insert.map(day=>day.startsAt.toISOString()),plan.insert.map(day=>day.endsAt.toISOString()),plan.insert.map(day=>day.limit.toString())]);
   }
   await client.query(apply?'COMMIT':'ROLLBACK');
   return {applied:apply,endsAt,previousEndsAt:new Date(period.ends_at),periodCeilingMicroUsd:ceiling.toString(),periodAvailableMicroUsd:available.toString(),dayWindowExtended:Boolean(plan.extend),dayWindowsAdded:plan.insert.length,dayLimitMicroUsd:(plan.insert[0]?.limit??null)?.toString()??null,existingSpendAndHoldsPreserved:true};
