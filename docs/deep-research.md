@@ -53,6 +53,10 @@ production schema mutation, paid upgrades or application deployment in this PR.
 
 ## Dispatch and recovery operations
 
+> **December 2026:** the Trigger.dev kick, the `watch-job-v1` / `execute-job-v1` tasks,
+> `ENABLE_JOB_SCHEDULE` and `pnpm jobs:dispatch` described in this section were removed.
+> Production runs jobs in the Cloudflare cron; `pnpm jobs:worker` is the local consumer.
+
 `after()` submits an idempotent maintenance kick after committed admission; it
 never runs research in the web request. The separate dispatcher leases the outbox,
 queues a delayed `watch-job-v1` command **before** `execute-job-v1`, then acknowledges

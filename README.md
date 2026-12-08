@@ -39,8 +39,7 @@ Avoid running dev and build simultaneously in the same checkout; Next.js regener
 | `RUN_OPERATOR_BUDGET_KEY` | Optional server deployment spend namespace; defaults to `research`, requires privileged bucket provisioning |
 | `OPENROUTER_API_KEY` | Server-only answer/classifier API key; no live key or default |
 | `MODEL_PLANNER`, `PLANNER_OPENROUTER_PROVIDER` | Explicit private planning role and single upstream provider |
-| `MODEL_SAFETY` | Explicit evaluated classifier model ID; never a browser model selection |
-| `SAFETY_OPENROUTER_PROVIDER` | Explicit provider slug supporting the model, strict output, privacy and price controls |
+| `MODEL_SAFETY`, `SAFETY_OPENROUTER_PROVIDER` | Not read by the app. Only the opt-in live evaluations use them, for their API key and model roles |
 | `TAVILY_API_KEY` | Server-only search key; no live search calls or paid activation |
 | `MODEL_ANSWER` | Explicit evaluated answer model ID used by the AI SDK adapter |
 | `ANSWER_OPENROUTER_PROVIDER` | One explicit answer provider supporting the enforced privacy/price parameters |
@@ -85,6 +84,8 @@ The HTTP contract and inspected UI reference coverage are in [private-conversati
 ## Research boundary contracts
 
 T02 defines strict submission/planner/evidence/progress schemas, fixed public errors and versioned safety decisions. Unknown or unavailable verdicts fail closed; a 32-case synthetic seed set distinguishes harmful requests from benign near-misses. [Contract details and verification](docs/boundary-contracts.md) explain the seed set and contract boundaries.
+
+The standalone service wrappers named in T05–T10 below (`admitRequest`, `checkAdmittedInput`, `retrieveAdmittedEvidence`, `completeAdmittedAnswer`) were superseded by `src/server/chat/service.ts` and removed in December 2026. The pipeline steps they describe are unchanged.
 
 T05 adds the internal `admitRequest` service: verified session → bounded JSON body → owner lock and intent check → attempt counters → atomic four-bucket reservation/run/revision update. HMAC retries use the original versioned snapshot and never reserve twice. Customer answer credits and integer micro-USD provider exposure are independent. Budgets must be provisioned by a privileged process; login never creates grants. The [admission contract and evidence](docs/run-admission.md) describe configuration, denial/replay behavior and the remaining settlement/recovery work. HMAC environment settings are validated lazily; missing settings fail closed before public admission.
 

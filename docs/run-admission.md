@@ -27,7 +27,7 @@ The reservation is one record per run, covering both user windows and both opera
 
 ## Configuration and internal boundary
 
-`src/server/runs/service.ts` is the server-only integration point. It uses the existing database-backed application session, checks exact origin and JSON media type, reads at most 16,384 actual bytes with a five-second body deadline, then invokes admission. Unknown/oversized fields and invalid UTF-8 fail before a transaction starts. There is intentionally no route or UI action pointing at this service yet.
+`src/server/runs/service.ts` was the server-only integration point (removed in December 2026; `src/server/chat/service.ts` now wires admission). It uses the existing database-backed application session, checks exact origin and JSON media type, reads at most 16,384 actual bytes with a five-second body deadline, then invokes admission. Unknown/oversized fields and invalid UTF-8 fail before a transaction starts. There is intentionally no route or UI action pointing at this service yet.
 
 `RUN_HMAC_ACTIVE_KEY_ID` selects a key in `RUN_HMAC_KEYS_JSON`, a JSON object of key IDs to independent 64-character lowercase hex secrets (32 random bytes each). Neither has a fallback. The configuration supports at most eight retained keys and redacts configuration errors. Missing historical keys fail closed even for an existing intent; retain each key while its runs remain retryable. Keep the keyring in the server secret store, separate from the Better Auth secret, never in `NEXT_PUBLIC_*`. Live tests inject ephemeral in-memory keys and do not change `.env.local`.
 

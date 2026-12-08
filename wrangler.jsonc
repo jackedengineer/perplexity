@@ -19,7 +19,6 @@
     "ENABLE_DURABLE_JOB_SANDBOX": "false",
     "ENABLE_RAZORPAY_TEST_CHECKOUT": "false",
     "ENABLE_DEEP_RESEARCH": "false",
-    "ENABLE_JOB_SCHEDULE": "false",
     "ENABLE_RAZORPAY_LIVE_BILLING": "false"
   }
 }

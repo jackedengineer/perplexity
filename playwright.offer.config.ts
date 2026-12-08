@@ -11,6 +11,6 @@ export default defineConfig({
   webServer:{command:'pnpm start --hostname 127.0.0.1 --port 3101',url:'http://localhost:3101',reuseExistingServer:false,
     env:{DATABASE_URL:'postgresql://localhost/unused_offer_e2e',BETTER_AUTH_URL:'http://localhost:3101',
       BETTER_AUTH_SECRET:'isolated-offer-test-only-not-a-production-credential',GOOGLE_CLIENT_ID:'test.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'test-only',
-      ENABLE_DURABLE_JOB_SANDBOX:'false',ENABLE_RAZORPAY_TEST_CHECKOUT:'false',ENABLE_DEEP_RESEARCH:'false',ENABLE_JOB_SCHEDULE:'false',
+      ENABLE_DURABLE_JOB_SANDBOX:'false',ENABLE_RAZORPAY_TEST_CHECKOUT:'false',ENABLE_DEEP_RESEARCH:'false',
       OPENROUTER_API_KEY:'',TAVILY_API_KEY:''}},
 });

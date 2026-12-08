@@ -22,9 +22,11 @@ moderation-shaped HTTP 403 responses become policy failures, not classifier outa
 Permission, billing and other ambiguous 403 responses remain provider failures.
 Provider prose/flagged input is never echoed or logged. No automatic paid retry is added.
 
-No production service constructs `createOpenRouterSafetyProvider` or requires
-`MODEL_SAFETY` / `SAFETY_OPENROUTER_PROVIDER`. The legacy adapter and its tests remain
-for historical evaluation and rollback. Old records keep their original evidence.
+No production service requires `MODEL_SAFETY` / `SAFETY_OPENROUTER_PROVIDER`. The legacy
+classifier adapter (`createOpenRouterSafetyProvider`), its prompts and its tests were removed
+in December 2026, after a month with no production use; restore them from git history
+(before commit `aebe460`) if a classifier is evaluated again. Old records keep their
+original evidence.
 
 ## Audit and accounting
 

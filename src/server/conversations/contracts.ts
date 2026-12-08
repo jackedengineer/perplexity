@@ -22,9 +22,8 @@ export const listInput = z.strictObject({
 export const historyInput = z.strictObject({ before: z.coerce.number().int().positive().optional(), limit });
 export const conversationId = z.uuid();
 
-export { conversationView, historyPageView } from "./views";
-export type { Conversation, HistoryPage } from "./views";
-export type ConversationList = { items: import("./views").Conversation[]; nextCursor: string | null };
+export { historyPageView } from "./views";
+export type { Conversation } from "./views";
 export type CreateInput = z.infer<typeof createInput>;
 export type ListInput = z.infer<typeof listInput>;
 export type HistoryInput = z.infer<typeof historyInput>;

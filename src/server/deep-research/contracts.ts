@@ -14,7 +14,6 @@ export const sectionNames=['Summary','Analysis','Limitations and conflicting evi
 export const researchReport=z.strictObject({version:z.literal(1),question:researchInput.shape.question,createdAt:z.iso.datetime(),
  consensus:consensusMetadata.optional(),brief:researchBrief.optional(),sections:z.array(z.strictObject({title:z.enum(sectionNames),answer:approvedPayloadSchema})).length(3)})
  .refine(r=>r.sections.every((s,i)=>s.title===sectionNames[i]&&s.answer.kind==='ANSWER'));
-export type ResearchReport=z.infer<typeof researchReport>;
 const step=(key:string,kind:'SYSTEM'|'MODEL'|'SEARCH',capMicroUsd:bigint)=>({key,kind,capMicroUsd});
 const searchSteps=(start:number)=>Array.from({length:3},(_,i)=>[step(`query-${start+i}`,'MODEL',2250n),step(`search-${start+i}`,'SEARCH',15000n)]).flat();
 export const deepResearch={version:'deep-research-v1',deadlineMs:900_000,leaseMs:30_000,steps:[

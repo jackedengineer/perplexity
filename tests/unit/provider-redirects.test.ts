@@ -1,5 +1,4 @@
 import {expect,it,vi} from 'vitest';
-import {createOpenRouterSafetyProvider} from '@/server/safety/openrouter';
 import {boundedModelFetch} from '@/server/ai/bounded';
 import {createTavilySearch} from '@/server/search/tavily';
 import {createTavilyExtract} from '@/server/search/extract';
@@ -7,7 +6,6 @@ import {createRazorpay} from '@/server/payments/razorpay';
 import {verifyGuestChallenge} from '@/server/auth/challenge';
 const options=()=>({signal:new AbortController().signal,deadlineAt:new Date(Date.now()+10000)});
 const cases:Array<[string,(request:typeof fetch)=>Promise<unknown>]>=[
- ['safety',request=>createOpenRouterSafetyProvider({apiKey:'synthetic-key',modelId:'test/classifier',provider:'test'},request).classify({text:'What is photosynthesis?',context:[]},options().signal)],
  ['answer/planner',request=>boundedModelFetch(request)('https://openrouter.ai/api/v1/chat/completions',{method:'POST',body:'{}',signal:options().signal})],
  ['search',request=>createTavilySearch('synthetic-key',request).search('Photosynthesis',options())],
  ['extraction',request=>createTavilyExtract('synthetic-key',request).extract(['https://example.org/biology'],options())],

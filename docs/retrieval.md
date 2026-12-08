@@ -123,7 +123,8 @@ The implementation uses the documented HTTPS protocol without adding an SDK.
 | Provider timeout/unknown response | Unavailable; held usage remains unknown |
 | Expired record/run deadline on private read | No evidence returned for drafting |
 
-Only the session-checked service in `src/server/search/service.ts` is an
+Only the session-checked service in `src/server/search/service.ts` (removed in December 2026;
+`src/server/chat/service.ts` now wires this step) is an
 application entry point. The injectable factory supports isolated tests; its
 subject and dependencies are trusted server arguments, never browser fields.
 The read entry point needs no live provider configuration, since it loads an

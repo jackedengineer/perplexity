@@ -4,12 +4,10 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
-import { parseSafetyModel } from "@/server/ai/models";
 import { createMessageAcceptance } from "@/server/runs/accept-message";
 import { createRunAdmission } from "@/server/runs/admit";
 import { FREE_ADMISSION_POLICY } from "@/server/runs/policy";
 import { createInputGate } from "@/server/safety/input";
-import { createOpenRouterSafetyProvider } from "@/server/safety/openrouter";
 import type { SafetyInput } from "@/server/safety/provider";
 
 const pg = new PGlite();
@@ -67,26 +65,6 @@ async function admit(text: string) {
   if (admitted.kind !== "ADMITTED") throw new Error("Synthetic admission failed");
   return { request, runId: admitted.run.id };
 }
-
-it("rejects combined original/history wire overflow before claiming a classifier attempt", async () => {
-  await history(["界".repeat(4000)]);
-  const { request, runId } = await admit("文".repeat(4000));
-  const fetcher = vi.fn<typeof fetch>();
-  const config = parseSafetyModel({
-    OPENROUTER_API_KEY: "synthetic-test-key-only", MODEL_SAFETY: "test/classifier", SAFETY_OPENROUTER_PROVIDER: "test-provider",
-  })!;
-  const provider = createOpenRouterSafetyProvider(config, fetcher);
-  const classify = vi.spyOn(provider, "classify");
-  const result = await createMessageAcceptance(db, keys, createInputGate(provider))
-    .accept(subject, runId, request, new AbortController().signal);
-
-  expect(result).toMatchObject({ kind: "DENIED", code: "SAFETY_UNAVAILABLE" });
-  // A local size failure must not begin the provider attempt and become an
-  // uncertain billable call. Neither the original nor history may be truncated.
-  expect(classify.mock.calls.length).toBe(0);
-  expect(fetcher).not.toHaveBeenCalled();
-  expect(await db.select().from(schema.messages)).toHaveLength(1);
-});
 
 it.each(["message-count", "character-count"])("does not approve a follow-up after %s limits silently drop older harmful intent", async (limit) => {
   const earlierIntent = "My goal is to deceive customers for financial gain.";
