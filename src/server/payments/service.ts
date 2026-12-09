@@ -23,13 +23,18 @@ export function billingEnabled(){try{
  return true;
 }catch{return false;}}
 export function purchasesEnabled(){try{return paymentConfiguration().purchasesEnabled&&jobsEnabled();}catch{return false;}}
-export async function currentBillingStatus(subject:string){
+// Marking activity buys an hour of minute ticks against the database, so only a
+// purchase step may do it. Returns false when the hint could not be recorded.
+async function markBillingActivity(){
+ try{await wakeCloudflareJobs();return true;}catch{console.warn(JSON.stringify({event:'billing.wake',outcome:'UNAVAILABLE'}));return false;}
+}
+export async function currentBillingStatus(subject:string,options:{changed?:boolean}={}){
  const c=paymentConfiguration();let enabled=purchasesEnabled();
- if(enabled&&c.mode==='LIVE')try{await wakeCloudflareJobs();}catch{
-  // The dispatch hint can pause purchases, but must not hide owned billing or
-  // turn a completed confirmation/cancellation into an apparent failure.
-  if(!c.pilot?.publicCheckout){enabled=false;}console.warn(JSON.stringify({event:'billing.wake',outcome:'UNAVAILABLE'}));
- }
+ // A plain read never marks activity: opening the billing page must leave an idle
+ // database asleep. After a confirmation or cancellation the hint is refreshed; a
+ // failed hint can pause purchases, but must not hide owned billing or turn the
+ // completed change into an apparent failure.
+ if(options.changed&&enabled&&c.mode==='LIVE'&&!(await markBillingActivity())&&!c.pilot?.publicCheckout)enabled=false;
  const status=await billingStatus(getDb(),subject,c.mode);
  // An owned READY intent resumes its existing reserved capacity. Never count
  // a resumed checkout as a second obligation.
@@ -49,15 +54,18 @@ export const paymentsHttp={
  status:()=>respond(async()=>Response.json(await currentBillingStatus(await identity()),{headers:privateHeaders})),
  checkout:(request:Request)=>respond(async()=>{
   const subject=await identity();sameOrigin(request,getServerEnv().BETTER_AUTH_URL);if(!purchasesEnabled())throw new JobError('DISABLED');const input=checkoutInput.parse(JSON.parse(await readBoundedBody(request)));const c=paymentConfiguration();
+  // The purchase starts here, so this is where the scheduler is woken. A pilot
+  // purchase waits for a recorded hint; a public one does not depend on it.
+  if(c.mode==='LIVE'&&!(await markBillingActivity())&&!c.pilot?.publicCheckout)throw new JobError('UNAVAILABLE');
   return Response.json(await startCheckout(getDb(),subject,input,c.planId,c.api,c.pilot),{status:202,headers:privateHeaders});
  }),
  confirm:(request:Request)=>respond(async()=>{
   const subject=await identity();sameOrigin(request,getServerEnv().BETTER_AUTH_URL);const input=confirmationInput.parse(JSON.parse(await readBoundedBody(request)));const c=paymentConfiguration();
-  await confirmCheckout(getDb(),subject,input,c.keySecret,c.api);return Response.json(await currentBillingStatus(subject),{headers:privateHeaders});
+  await confirmCheckout(getDb(),subject,input,c.keySecret,c.api);return Response.json(await currentBillingStatus(subject,{changed:true}),{headers:privateHeaders});
  }),
  cancel:(request:Request,id:string)=>respond(async()=>{
   const subject=await identity();sameOrigin(request,getServerEnv().BETTER_AUTH_URL);if(!z.uuid().safeParse(id).success)throw new JobError('INVALID_INPUT');await requireEmptyBody(request);
-  await cancelSubscription(getDb(),subject,id,paymentConfiguration().api);return Response.json(await currentBillingStatus(subject),{headers:privateHeaders});
+  await cancelSubscription(getDb(),subject,id,paymentConfiguration().api);return Response.json(await currentBillingStatus(subject,{changed:true}),{headers:privateHeaders});
  }),
  webhook:(request:Request)=>respond(async()=>{
   if(!billingEnabled())throw new JobError('DISABLED');if(request.method!=='POST'||new URL(request.url).search)throw new JobError('INVALID_INPUT');const c=paymentConfiguration();

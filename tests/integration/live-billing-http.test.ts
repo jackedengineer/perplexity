@@ -43,7 +43,7 @@ it('retains owned cancellation while new checkout is paused',async()=>{
  expect(fetcher.mock.calls.map(([url])=>url)).toEqual(['https://api.razorpay.com/v1/subscriptions/sub_httplive','https://api.razorpay.com/v1/subscriptions/sub_httplive/cancel']);
  const [period]=await f.db.select().from(jobPeriods).where(eq(jobPeriods.environment,'LIVE'));expect(period.state).toBe('ACTIVE');
 });
-it('returns owned billing and successful cancellation when the activity hint is unavailable',async()=>{
+async function withLivePurchases(work:()=>Promise<void>){
  const env={ENABLE_RAZORPAY_LIVE_CHECKOUT:'true',JOB_ENVIRONMENT:'LIVE',JOB_OPERATOR_BUDGET_KEY:'live-kv-test',
   APPLICATION_ENV:'production',DEPLOYMENT_PLATFORM:'cloudflare',BETTER_AUTH_URL:'https://perplexity.jacked.dev',
   ENABLE_PRODUCTION_JOBS:'true',JOB_EXECUTION_BACKEND:'cloudflare',ENABLE_CLOUDFLARE_JOB_WORKER:'true',ENABLE_DEEP_RESEARCH:'true',
@@ -54,22 +54,52 @@ it('returns owned billing and successful cancellation when the activity hint is 
  const previousVercel=process.env.VERCEL_ENV,previousAccess=process.env.PAID_CHECKOUT_ACCESS;
  try{
   for(const [key,value] of Object.entries(env))vi.stubEnv(key,value);
-  vi.stubEnv('VERCEL_ENV',undefined);state.jobs=true;state.wake.mockRejectedValue(new Error('KV unavailable'));
+  vi.stubEnv('VERCEL_ENV',undefined);state.jobs=true;
   expect(purchasesEnabled()).toBe(true);
+  await work();
+ }finally{
+  for(const [key,value] of Object.entries(prior))vi.stubEnv(key,value);
+  vi.stubEnv('VERCEL_ENV',previousVercel);vi.stubEnv('PAID_CHECKOUT_ACCESS',previousAccess);state.jobs=false;state.wake.mockResolvedValue(undefined);
+ }
+}
+it('reads billing without marking activity, so a billing page view leaves an idle database asleep',async()=>{
+ await withLivePurchases(async()=>{
   const status=await paymentsHttp.status();expect(status.status).toBe(200);
-  expect(await status.json()).toMatchObject({purchasesEnabled:false,access:{remaining:7},checkouts:[{id}]});
+  expect(await status.json()).toMatchObject({access:{remaining:7},checkouts:[{id}]});
+  vi.stubEnv('PAID_CHECKOUT_ACCESS','PUBLIC');
+  expect(await (await paymentsHttp.status()).json()).toMatchObject({purchasesEnabled:true});
+  expect(state.wake).not.toHaveBeenCalled();
+ });
+});
+it('marks activity when a purchase starts and after a cancellation',async()=>{
+ await withLivePurchases(async()=>{
+  // The scheduler is woken before the provider hears about the purchase.
+  await paymentsHttp.checkout(post('/api/billing/checkout',{requestId:crypto.randomUUID(),priceKey:liveOffer.priceKey}));
+  expect(state.wake).toHaveBeenCalledTimes(1);
+  expect(state.wake.mock.invocationCallOrder[0]).toBeLessThan(fetcher.mock.invocationCallOrder[0]);
+  await f.db.update(billingCheckouts).set({cancelAtCycleEnd:false}).where(eq(billingCheckouts.id,id));
+  expect((await paymentsHttp.cancel(post('/api/billing/'+id+'/cancel'),id)).status).toBe(200);
+  expect(state.wake).toHaveBeenCalledTimes(2);
+ });
+});
+it('returns owned billing and successful cancellation when the activity hint is unavailable',async()=>{
+ await withLivePurchases(async()=>{
+  state.wake.mockRejectedValue(new Error('KV unavailable'));
+  const status=await paymentsHttp.status();expect(status.status).toBe(200);
+  expect(await status.json()).toMatchObject({access:{remaining:7},checkouts:[{id}]});
+  // A pilot purchase needs the hint recorded before any provider call is made.
+  const refused=await paymentsHttp.checkout(post('/api/billing/checkout',{requestId:crypto.randomUUID(),priceKey:liveOffer.priceKey}));
+  expect(refused.status).toBe(503);expect(state.wake).toHaveBeenCalledTimes(1);expect(fetcher).not.toHaveBeenCalled();
   vi.stubEnv('PAID_CHECKOUT_ACCESS','PUBLIC');
   // A public purchase is independent of the best-effort dispatch hint and pilot funding.
   expect(await (await paymentsHttp.status()).json()).toMatchObject({purchasesEnabled:true,access:{remaining:7}});
   vi.stubEnv('PAID_CHECKOUT_ACCESS',undefined);
   await f.db.update(billingCheckouts).set({cancelAtCycleEnd:false}).where(eq(billingCheckouts.id,id));
   const cancelled=await paymentsHttp.cancel(post('/api/billing/'+id+'/cancel'),id);
-  expect(cancelled.status).toBe(200);expect((await cancelled.json()).checkouts[0].cancelAtCycleEnd).toBe(true);
+  expect(cancelled.status).toBe(200);const body=await cancelled.json();
+  expect(body.checkouts[0].cancelAtCycleEnd).toBe(true);expect(body.purchasesEnabled).toBe(false);
   expect(fetcher).toHaveBeenCalledTimes(2);
- }finally{
-  for(const [key,value] of Object.entries(prior))vi.stubEnv(key,value);
-  vi.stubEnv('VERCEL_ENV',previousVercel);vi.stubEnv('PAID_CHECKOUT_ACCESS',previousAccess);state.jobs=false;state.wake.mockResolvedValue(undefined);
- }
+ });
 });
 it('ingests live signed events durably with inference off and rejects another signing secret',async()=>{
  const bytes=JSON.stringify({event:'payment.refunded',payload:{payment:{entity:{id:'pay_httplive'}}}});
