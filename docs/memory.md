@@ -4,7 +4,7 @@ Signed-in users get long-term memory. Perplex quietly learns lasting facts peopl
 
 Nothing on screen says a memory was saved or used, and there is no list of memories. Memory settings offer only About you, a pause switch and Delete all. Guests have no memory.
 
-The design and its reasons are in [`memory-spec.md`](memory-spec.md). The build plan is in [`tasks/memory-plan.md`](../tasks/memory-plan.md).
+The design and its reasons are in [`memory-spec.md`](memory-spec.md). The build plan is in [`archive/tasks/memory-plan.md`](archive/tasks/memory-plan.md).
 
 ## How it works
 

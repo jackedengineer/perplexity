@@ -2,7 +2,7 @@
 
 Date: 2026-10-22. Status: proposed architecture for implementation, revised to include anonymous trials, concrete authentication, model selection and Indian payments.
 
-This is a design for a production-oriented, Perplexity-style web answer application, not a claim about Perplexity's private infrastructure. Implementation has begun: Next.js, Neon/Drizzle and Google sign-in are working. [The foundation verification record](foundation-verification.md) separates implemented behavior from the larger target. No production deployment exists yet.
+This is a design for a production-oriented, Perplexity-style web answer application, not a claim about Perplexity's private infrastructure. Implementation has begun: Next.js, Neon/Drizzle and Google sign-in are working. [The foundation verification record](archive/foundation-verification.md) separates implemented behavior from the larger target. No production deployment exists yet.
 
 ## 1. Product contract and assumptions
 
@@ -451,7 +451,7 @@ tests/
 evals/                         labeled cases, frozen sources and result reports
 drizzle/                       reviewed generated SQL
 docs/                          design, safety policy and decisions
-tasks/                         implementation plan and checklist
+docs/archive/tasks/             implementation plan and checklist (archived)
 ```
 
 Code style: strict TypeScript, schema-validated external boundaries, explicit result unions and abort signals, server-only provider/database modules, parameterized SQL, and stage-owned error codes. Example boundary: `planQuery(input, { signal, deadline, model }) -> Promise<QueryPlan>`; callers do not parse arbitrary strings or grant permissions based on model prose.

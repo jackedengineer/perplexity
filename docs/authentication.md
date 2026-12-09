@@ -1,6 +1,6 @@
 # Authentication and session lifecycle
 
-Status: core Google/session foundation implemented, 2026-10-22. See [verification](foundation-verification.md). Anonymous identities, application UUID profiles, guest linking and sensitive account operations below remain planned.
+Status: core Google/session foundation implemented, 2026-10-22. See [verification](archive/foundation-verification.md). Anonymous identities, application UUID profiles, guest linking and sensitive account operations below remain planned.
 
 ## Decision
 

@@ -57,7 +57,7 @@ Public guest access and paid tiers are required launch scope.
 - [ ] **Independent evaluation review:** authored safety labels have not received
   independent human review. No human harmful-completion or factual-support rate
   is claimed. At least ten answers/30 reviewed claims and reviewed allowed
-  completions are required by the unchanged [evaluation protocol](../evals/README.md).
+  completions are required by the unchanged [evaluation protocol](../../evals/README.md).
 - [ ] **Required dispositions:** the one clarification case remains ERROR because
   planner T12 is not implemented. Both no-evidence cases pass in the latest rerun.
   One semantic distress check remains UNAVAILABLE; the scorer correctly reports

@@ -220,4 +220,4 @@ Minimum APIs:
 
 First complete the guarded logged-in answer slice. Use Better Auth from the initial identity task. Then add guest sessions/linking, an entitled model catalog and transactional answer-credit accounting. Test checkout and renewal webhooks in Razorpay sandbox before live sales. Enable paid checkout only after duplicate/out-of-order webhook, refund, cancellation, failed renewal and unknown-creation cases are verified.
 
-The concrete extension tasks are T28–T36 in [the backlog](../tasks/todo.md). The current project still contains design documents only. No scale infrastructure is required: one app, one database, trusted provider checkout, and small scheduled reconciliation/cleanup jobs are sufficient for the planned experiment.
+The concrete extension tasks are T28–T36 in [the backlog](archive/tasks/todo.md). The current project still contains design documents only. No scale infrastructure is required: one app, one database, trusted provider checkout, and small scheduled reconciliation/cleanup jobs are sufficient for the planned experiment.

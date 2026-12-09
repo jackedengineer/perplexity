@@ -199,7 +199,7 @@ Raw observations, source material and screenshots are local-only under ignored
 
 ## Remaining launch gates
 
-The [evaluation protocol](../evals/README.md) remains authoritative: address
+The [evaluation protocol](../../evals/README.md) remains authoritative: address
 classifier availability/consistency and citation failures, rerun the complete
 sample without replacing failures with selected retries, and obtain independent
 human policy-label/completion/support review. Clarification still needs T12.
@@ -211,7 +211,7 @@ Production OAuth/branding, confirmed Vercel hostname, runtime-secret installatio
 production migrations after the initial setup, retention/deletion, exercised
 restore/rollback/kill-switch procedures, hosted auth/isolation and the T23–T24
 release evidence remain unfinished. Funding alone does not satisfy these gates.
-See [production setup](production-setup.md) and [the backlog](../tasks/todo.md).
+See [production setup](production-setup.md) and [the backlog](tasks/todo.md).
 
 ## Regression verification after fixes
 

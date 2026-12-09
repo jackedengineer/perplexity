@@ -1,11 +1,11 @@
 # Durable jobs and Pro billing foundation
 
 > **December 2026:** the Trigger.dev backend described below was removed. Production runs
-> jobs inside the Cloudflare cron ([decision record](../tasks/cloudflare-job-runner.md)), and
+> jobs inside the Cloudflare cron ([decision record](archive/tasks/cloudflare-job-runner.md)), and
 > `pnpm jobs:worker` is the local consumer. The Trigger sections are kept as history.
 
 Status: development and hosted TEST foundation, 1 November 2026. Application
-production remains off. [Hosted follow-up evidence and limits](hosted-sandbox-verification.md).
+production remains off. [Hosted follow-up evidence and limits](archive/hosted-sandbox-verification.md).
 The foundation initially registered `execution-check-v1`: three non-billable
 system checkpoints. The later [Deep Research extension](deep-research.md) adds a
 bounded evidence loop behind its own default-off flag. Browser-agent actions and
@@ -145,7 +145,7 @@ The provider webhook cannot reach localhost. The hosted follow-up verifies HTTPS
 provider delivery and delayed cloud recovery in a separate TEST setup. Recurring
 automatic dispatch/recovery, provider outage/redelivery, full payment lifecycle
 and a reviewed production worker environment remain release gates; see the
-[explicit acceptance boundaries](hosted-sandbox-verification.md).
+[explicit acceptance boundaries](archive/hosted-sandbox-verification.md).
 
 ## Verification evidence
 
@@ -175,7 +175,7 @@ and a reviewed production worker environment remain release gates; see the
   an explicit locale/timezone. Browser test selector mistakes remain recorded in
   the initial local logs; they do not count as passing test runs.
 - Final whole-suite/build/browser/audit results and the PR are recorded in
-  [the release checklist](release-checklist.md). Local `.artifacts` screenshots,
+  [the release checklist](archive/release-checklist.md). Local `.artifacts` screenshots,
   traces, logs and provider references are not public CI uploads.
 
 No OpenRouter/Tavily inference/search requests were needed. The existing $2 total

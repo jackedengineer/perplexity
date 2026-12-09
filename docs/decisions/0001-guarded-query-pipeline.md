@@ -40,4 +40,4 @@ Implement synchronous bounded fast mode first. Deep research requires a durable 
 
 Require tests proving zero task/search calls after input denial, zero draft bytes after output denial, atomic concurrent idempotency, owner-scoped reads and cancellation/finalization fencing. Evaluate planner quality and safety false refusals on labeled cases before public launch.
 
-References: [system design](../system-design.md), [safety policy](../safety-policy.md), [implementation plan](../../tasks/plan.md).
+References: [system design](../system-design.md), [safety policy](../safety-policy.md), [implementation plan](../archive/tasks/plan.md).
