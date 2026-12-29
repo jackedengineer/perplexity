@@ -115,7 +115,9 @@
 
 /* ---------- Home ---------- */
 .new-thread, .next-question { display: flex; flex-direction: column; width: min(var(--tray-max-width), 100% - var(--tray-edge) * 2); margin-inline: auto; }
-.new-thread { flex: 1; min-height: 0; padding-top: var(--space-block); }
+/* Grows to centre the greeting, but never shrinks below its content: on a short screen (a phone
+   with the keyboard open) the page scrolls instead of the composer covering what follows. */
+.new-thread { flex: 1 0 auto; padding-top: var(--space-block); }
 /* Two spacers centre the greeting and its ideas in the room above the tray. */
 .new-thread::before, .new-thread::after { content: ""; flex: 1; }
 .new-thread::after { order: 2; }

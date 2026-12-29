@@ -51,9 +51,11 @@ test('visitor entry keeps authentication explicit and supports sidebar motion',a
   await expect(page.getByRole('dialog',{name:'Navigation',exact:true})).not.toBeVisible();
  }else{
   await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
-  await expect(page.locator('.research-sidebar')).toHaveCSS('width','56px');
+  // Collapsed, the sidebar slides fully out of view and leaves the tab order.
+  await expect(page.locator('.research-sidebar')).toHaveCSS('visibility','hidden');
   await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
-  await expect(page.locator('.research-sidebar')).toHaveCSS('width','232px');
+  await expect(page.locator('.research-sidebar')).toHaveCSS('visibility','visible');
+  await expect(page.locator('.research-sidebar')).toHaveCSS('width','268px');
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(page.locator('.research-sidebar')).toHaveCSS('transition-duration','0s');
