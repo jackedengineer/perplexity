@@ -1,27 +1,44 @@
-import type { ReactNode } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Platform, ScrollView, TextInput, View } from 'react-native';
 import type { Mode } from '@/api/types';
 import { usageLine, useAccess } from '@/state/access';
-import { font, radius, size, space, type, useColors } from '@/theme';
+import { font, motion, radius, size, space, type, useColors } from '@/theme';
 import { Icon } from '@/ui/icon';
+import { Appear, easeOut, useReduceMotion } from '@/ui/motion';
 import { IconButton, Press } from '@/ui/press';
 import { T } from '@/ui/text';
 
 const MODES: { key: Mode; label: string }[] = [{ key: 'FAST', label: 'Web' }, { key: 'CHAT', label: 'Chat' }, { key: 'DEEP', label: 'Deep Research' }];
 export const QUESTION_LIMIT = 4000, DEEP_LIMIT = 1000;
 
-// Web, Chat or Deep Research. The chosen one wears the tray's colours.
+// Web, Chat or Deep Research: a three-way toggle set into the top of the tray. A thumb slides to
+// the chosen mode.
+const TRACK_PAD = 3, TRACK_HEIGHT = 38;
 export function ModeSwitch({ disabled }: { disabled?: boolean }) {
-  const c = useColors(), { mode, setMode } = useAccess();
+  const c = useColors(), { mode, setMode } = useAccess(), reduce = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const at = Math.max(0, MODES.findIndex(item => item.key === mode));
+  const position = useState(() => new Animated.Value(at))[0];
+  useEffect(() => {
+    Animated.timing(position, { toValue: at, duration: reduce ? 0 : motion.slide, easing: easeOut, useNativeDriver: true }).start();
+  }, [at, reduce, position]);
+  const segment = width ? (width - TRACK_PAD * 2) / MODES.length : 0;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Answer mode" style={{ flexDirection: 'row', alignSelf: 'center', gap: space.tight, padding: space.tight, borderRadius: radius.pill, backgroundColor: c.surface }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Answer mode" onLayout={event => setWidth(event.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', height: TRACK_HEIGHT, marginHorizontal: space.small, marginBottom: space.medium, padding: TRACK_PAD, borderRadius: radius.pill, backgroundColor: c.trayRaised, opacity: disabled ? 0.6 : 1 }}>
+      {segment > 0 && (
+        <Animated.View style={{ position: 'absolute', top: TRACK_PAD, left: TRACK_PAD, width: segment, height: TRACK_HEIGHT - TRACK_PAD * 2, borderRadius: radius.pill, backgroundColor: c.onTray,
+          transform: [{ translateX: position.interpolate({ inputRange: [0, MODES.length - 1], outputRange: [0, segment * (MODES.length - 1)] }) }] }} />
+      )}
       {MODES.map(item => {
         const on = item.key === mode;
         return (
-          <Press key={item.key} disabled={disabled} accessibilityRole="radio" accessibilityState={{ selected: on, disabled: !!disabled }} onPress={() => setMode(item.key)}
-            style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? c.tray : 'transparent' }}>
-            <T variant="meta" weight="strong" color={on ? 'onTray' : 'textSoft'}>{item.label}</T>
-          </Press>
+          <View key={item.key} style={{ flex: 1 }}><Press scale={false} disabled={disabled} accessibilityRole="radio" accessibilityState={{ selected: on, disabled: !!disabled }}
+            onPress={() => { if (on) return; if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => {}); setMode(item.key); }}
+            hitSlop={{ top: 4, bottom: 4 }} style={{ height: TRACK_HEIGHT - TRACK_PAD * 2, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill }}>
+            <T variant="meta" weight="strong" color={on ? 'tray' : 'traySoft'} numberOfLines={1}>{item.label}</T>
+          </Press></View>
         );
       })}
     </View>
@@ -44,15 +61,15 @@ export function Tray({ text, onText, onSubmit, pending, onStop, placeholder = 'A
     <View style={{ gap: space.small, paddingHorizontal: size.trayEdge, paddingBottom: size.trayEdge, width: '100%', maxWidth: size.trayMax + size.trayEdge * 2, alignSelf: 'center' }}>
       {notice}
       {!!line && <T variant="meta" color="textMuted" numberOfLines={2} style={{ textAlign: 'center', paddingHorizontal: space.small }}>{line}</T>}
-      <ModeSwitch disabled={pending} />
-      <View style={{ borderRadius: radius.tray, backgroundColor: c.tray, paddingTop: 14 }}>
+      <View style={{ borderRadius: radius.tray, backgroundColor: c.tray, paddingTop: space.small }}>
+        <ModeSwitch disabled={pending} />
         {attached.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.small, paddingHorizontal: space.base, paddingBottom: space.small }}>
             {attached.map(file => (
-              <View key={file.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.tight, maxWidth: 220, height: 32, paddingLeft: space.medium, paddingRight: space.tight, borderRadius: radius.pill, backgroundColor: c.trayRaised }}>
+              <Appear key={file.id} rise={4} style={{ flexDirection: 'row', alignItems: 'center', gap: space.tight, maxWidth: 220, height: 32, paddingLeft: space.medium, paddingRight: space.tight, borderRadius: radius.pill, backgroundColor: c.trayRaised }}>
                 <T variant="meta" weight="medium" color="onTray" numberOfLines={1} style={{ flexShrink: 1 }}>{file.title}</T>
                 <IconButton icon="close" label={`Remove ${file.title}`} dimension={24} iconSize={14} color={c.traySoft} pressedFill={c.trayRaisedStrong} onPress={() => onDetach?.(file.id)} />
-              </View>
+              </Appear>
             ))}
           </ScrollView>
         )}

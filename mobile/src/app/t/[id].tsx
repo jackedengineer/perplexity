@@ -18,6 +18,7 @@ import { clearHandoff, peekHandoff } from '@/state/handoff';
 import { font, radius, size, space, type, useColors } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 import { Button, IconButton, Press } from '@/ui/press';
+import { Appear } from '@/ui/motion';
 import { Sheet } from '@/ui/sheet';
 import { T } from '@/ui/text';
 
@@ -169,19 +170,19 @@ export default function Thread() {
           {messages.map((message, index) => message.role === 'USER'
             ? <Question key={message.id} text={message.parts[0]?.text ?? ''} attachments={message.attachments} onEdit={pending ? undefined : () => { setText(message.parts[0]?.text ?? ''); setAttached(message.attachments ?? []); }} />
             : message.answer && (
-              <View key={message.id} style={{ gap: space.medium }}>
+              <Appear key={message.id} style={{ gap: space.medium }}>
                 <AnswerBody answer={message.answer} onSource={source => void openSource(source).catch(() => {})} />
                 <AnswerFooter messageId={message.id} answer={message.answer} text={message.parts[0]?.text ?? ''} onSources={() => setSources(message.answer ?? null)}
                   onRetry={pending || !questionBefore(index) ? undefined : () => { retryText.current = questionBefore(index)?.parts[0]?.text ?? ''; setSheet('retry'); }} />
-              </View>
+              </Appear>
             ))}
-          {showPendingQuestion && <Question text={pending.text} attachments={pending.documents} />}
-          {pending && <Status label={pending.stage ? STAGE_LABELS[pending.stage] : 'Checking request'} />}
+          {showPendingQuestion && <Appear><Question text={pending.text} attachments={pending.documents} /></Appear>}
+          {pending && <Appear key={pending.stage ?? 'start'} rise={4}><Status label={pending.stage ? STAGE_LABELS[pending.stage] : 'Checking request'} /></Appear>}
           {failed && !pending && (
-            <View accessibilityRole="alert" style={{ gap: space.medium, padding: space.base, borderRadius: radius.field, backgroundColor: c.dangerTint }}>
+            <Appear accessibilityRole="alert" style={{ gap: space.medium, padding: space.base, borderRadius: radius.field, backgroundColor: c.dangerTint }}>
               <T color="danger" weight="medium">{failed.message}</T>
               {failed.message !== TIMED_OUT && access.model && <Button label="Try again" icon="retry" onPress={() => void ask(failed.text, access.mode === 'DEEP' ? 'FAST' : access.mode, access.model!.key, failed.documents)} />}
-            </View>
+            </Appear>
           )}
         </View>
       </ScrollView>

@@ -28,4 +28,4 @@ export const type = {
   display: [34, 36], title: [22, 28], lead: [20, 26], heading: [18, 24], body: [17, 26], bubble: [17, 24],
   row: [16, 22], ui: [15, 20], meta: [13, 18], code: [14, 21],
 } as const;
-export const motion = { press: 140, exit: 120, appear: 200, panel: 240, pressScale: 0.97 } as const;
+export const motion = { press: 140, exit: 120, appear: 200, slide: 220, panel: 240, sheet: 320, sheetExit: 220, pressScale: 0.97 } as const;

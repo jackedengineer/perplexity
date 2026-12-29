@@ -14,6 +14,7 @@ import { handOff } from '@/state/handoff';
 import { radius, size, space, useColors } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { IconButton, Press } from '@/ui/press';
+import { Appear } from '@/ui/motion';
 import { T } from '@/ui/text';
 
 const STARTERS = ['Explain a complex idea simply', 'Help me plan my next project', 'Compare two options before deciding'];
@@ -50,12 +51,12 @@ export default function Home() {
           <T variant="display" accessibilityRole="header" style={{ maxWidth: 320 }}>A little space to think.</T>
           <T color="textSoft" style={{ marginTop: space.small, maxWidth: 384 }}>Start a conversation. Follow an idea. Find something worth knowing.</T>
           <View accessibilityLabel="Ideas to get started" style={{ marginTop: space.block, gap: space.small }}>
-            {STARTERS.map(prompt => (
-              <Press key={prompt} accessibilityRole="button" onPress={() => setText(prompt)}
+            {STARTERS.map((prompt, index) => (
+              <Appear key={prompt} delay={60 + index * 40}><Press accessibilityRole="button" onPress={() => setText(prompt)}
                 style={{ minHeight: size.control, flexDirection: 'row', alignItems: 'center', gap: space.medium, paddingHorizontal: space.base, borderRadius: radius.field, backgroundColor: c.surface }} pressedStyle={{ backgroundColor: c.surfaceStrong }}>
                 <T weight="medium" style={{ flex: 1 }} numberOfLines={1}>{prompt}</T>
                 <Icon name="into" size={18} color={c.textMuted} />
-              </Press>
+              </Press></Appear>
             ))}
           </View>
         </View>
