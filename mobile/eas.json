@@ -12,7 +12,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://perplexity.jacked.dev"
-      }
+      },
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -21,7 +22,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://perplexity.jacked.dev"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
@@ -30,7 +32,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://perplexity.jacked.dev"
-      }
+      },
+      "channel": "production"
     }
   }
 }

@@ -55,6 +55,12 @@
         "projectId": "4447d64a-cffa-4c54-bbb7-417b156e279c"
       }
     },
-    "owner": "jackedengineer"
+    "owner": "jackedengineer",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4447d64a-cffa-4c54-bbb7-417b156e279c"
+    }
   }
 }
