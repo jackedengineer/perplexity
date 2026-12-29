@@ -20,6 +20,8 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   REVIEWER_LOGIN_CONFIG:z.string().max(2048).optional(),
+  // The native app's link scheme ("prism"). Unset keeps mobile sign-in switched off.
+  MOBILE_APP_SCHEME:z.string().regex(/^[a-z][a-z0-9+.-]{1,31}$/u).optional(),
 });
 
 export function parseServerEnv(input: Record<string, string | undefined>) {
