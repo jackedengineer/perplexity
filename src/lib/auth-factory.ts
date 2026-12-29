@@ -9,6 +9,7 @@ import * as schema from "@/db/schema";
 import type { parseServerEnv } from "./env-schema";
 import {reviewerAuthGuard} from '@/server/auth/reviewer';
 import {isReviewerSubject,reviewerConfiguration,reviewerSessionAllowed} from './reviewer-policy';
+import {mobileSignIn} from './auth-mobile';
 
 export function createAuth(
   database: Parameters<typeof drizzleAdapter>[0],
@@ -18,8 +19,8 @@ export function createAuth(
     appName: "Perplex",
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.BETTER_AUTH_URL],
-    plugins: [anonymous({disableDeleteAnonymousUser:true,onLinkAccount:async({anonymousUser,newUser})=>{
+    trustedOrigins: [env.BETTER_AUTH_URL,...(env.MOBILE_APP_SCHEME?[`${env.MOBILE_APP_SCHEME}://`]:[])],
+    plugins: [...(env.MOBILE_APP_SCHEME?[mobileSignIn(env.MOBILE_APP_SCHEME)]:[]),anonymous({disableDeleteAnonymousUser:true,onLinkAccount:async({anonymousUser,newUser})=>{
       if(!newUser.user.isAnonymous&&!isReviewerSubject(newUser.user.id))await linkGuest(database as AdmissionDatabase,anonymousUser.user.id,newUser.user.id);
     }}), {
       id:"guard-anonymous-creation",
