@@ -19,8 +19,8 @@ npx expo start
 
 Google sign-in needs two things on the server:
 
-- `MOBILE_APP_SCHEME=prism` in its environment (this turns on `src/lib/auth-mobile.ts`).
-- A development build or a release build of this app. Expo Go cannot register the `prism://` link
+- `MOBILE_APP_SCHEME=prismresearch` in its environment (this turns on `src/lib/auth-mobile.ts`).
+- A development build or a release build of this app. Expo Go cannot register the `prismresearch://` link
   the sign-in returns to.
 
 The app does not sell subscriptions. It shows the plan on the signed-in account.
@@ -48,4 +48,4 @@ npx eas-cli@latest build --platform android --profile preview
 - `production` — an app bundle for Google Play.
 
 The first build asks to create the project on your Expo account and to generate a signing key.
-The package name is `dev.jacked.prism`; it can't be changed after the app is on Google Play.
+The package name is `dev.jacked.prismresearch`; it can't be changed after the app is on Google Play.
