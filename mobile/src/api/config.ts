@@ -3,5 +3,5 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:300
 export const API_ORIGIN = /^https?:\/\/[^/]+/u.exec(API_URL)?.[0] ?? API_URL;
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 // Must match the server's MOBILE_APP_SCHEME and "scheme" in app.json.
-export const APP_SCHEME = 'prism';
+export const APP_SCHEME = 'prismresearch';
 export const deviceLocale = () => Intl.DateTimeFormat().resolvedOptions().locale || 'en';

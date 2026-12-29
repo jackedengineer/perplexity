@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Prism",
-    "slug": "prism",
+    "slug": "prism-research",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "prism",
+    "scheme": "prismresearch",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "dev.jacked.prism",
+      "bundleIdentifier": "dev.jacked.prismresearch",
       "icon": "./assets/images/icon.png"
     },
     "android": {
@@ -18,8 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.jacked.prism",
-      "versionCode": 1,
+      "package": "dev.jacked.prismresearch",
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -50,6 +49,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "4447d64a-cffa-4c54-bbb7-417b156e279c"
+      }
+    },
+    "owner": "jackedengineer"
   }
 }
