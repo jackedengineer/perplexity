@@ -1,9 +1,81 @@
+/* Prism design tokens. Every colour, size and time in the app comes from here.
+   The theme follows the device; data-theme on <html> pins it to light or dark. */
 :root {
-  --paper: #f8f7f4;
-  --surface: #ffffff;
-  --ink: #262a27;
-  --muted: #626b63;
-  --line: #e4e5df;
-  --accent: #38614c;
-  --accent-soft: #dcebdc;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-code: "Geist Mono", ui-monospace, monospace;
+  --weight-regular: 400; --weight-medium: 500; --weight-strong: 600; --weight-heavy: 700;
+
+  --type-display-size: calc(1.0625rem + 17px); --type-display-line: calc(1.125rem + 18px);
+  --type-title-size: calc(.6875rem + 11px); --type-title-line: calc(.875rem + 14px);
+  --type-position-size: calc(.8125rem + 13px); --type-position-line: calc(.9375rem + 15px);
+  --type-lead-size: calc(.625rem + 10px); --type-lead-line: calc(.8125rem + 13px);
+  --type-heading-size: calc(.5625rem + 9px); --type-heading-line: calc(.75rem + 12px);
+  --type-body-size: 1.0625rem; --type-body-line: 1.625rem;
+  --type-ui-size: .9375rem; --type-ui-line: 1.25rem;
+  --type-row-size: 1rem; --type-row-line: 1.375rem;
+  --type-meta-size: .8125rem; --type-meta-line: 1.125rem;
+  --type-small-size: .8125rem; --type-small-line: 1.125rem;
+  --type-code-size: .875rem; --type-code-line: 1.3125rem;
+
+  --space-hair: 2px; --space-tight: 4px; --space-small: 8px; --space-medium: 12px; --space-base: 16px;
+  --space-page: 20px; --space-block: 24px; --space-section: 32px; --space-turn: 40px;
+
+  --radius-mark: 6px; --radius-control: 12px; --radius-field: 16px; --radius-bubble: 20px; --radius-chip: 22px;
+  --radius-pill: 24px; --radius-tray: 28px; --radius-sheet: 30px; --radius-round: 50%;
+
+  --tap: 44px; --control-height: 48px; --header-height: 52px;
+  --icon-size: calc(.6875rem + 11px); --icon-size-small: calc(.5625rem + 9px);
+  --border: 1px; --border-strong: 1.5px;
+  --measure: 40.5rem; --sidebar-width: 16.75rem; --panel-width: 23.75rem; --pop-width: 26rem; --dialog-width: 40rem;
+  --tray-edge: 10px; --tray-row: 56px; --tray-pill: 48px; --tray-max-width: 720px;
+
+  --press-scale: .97;
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1); --ease-grow: cubic-bezier(.2, .8, .2, 1);
+  --time-press: .14s; --time-exit: .12s; --time-appear: .2s; --time-panel: .24s; --time-word: .24s;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: light;
+  --page: #f2f3f5; --surface: #e4e6eb; --surface-strong: #d5d9e0; --raised: #fff; --wash: #fafafb; --code-fill: #e7e9ed;
+  --line: #dfe2e7; --line-strong: #7a808b;
+  --text: #0d0f12; --text-soft: #33373e; --text-muted: #5b616b;
+  --accent: #ffd23f; --accent-pressed: #f2c21f; --on-accent: #0d0f12; --mark: #ffe99a;
+  --danger: #b3261e; --danger-tint: #fbe9e7; --caution: #824700; --caution-tint: #f8eddc; --done: #1b6539;
+  --focus: #0d0f12; --scrim: #0d0f1266;
+  --tray: #0d0f12; --on-tray: #fff; --tray-soft: #a5abb5; --tray-raised: #1c1f24; --tray-raised-strong: #272b32; --tray-grab: #3b4049;
+  --tray-caret: var(--accent); --tray-dot-ring: transparent;
+  --shadow-raised: 0 1px 2px 0 #0d0f1214, 0 8px 28px 0 #0d0f121f;
+
+  /* Names the pages outside the workspace were written against. */
+  --paper: var(--page); --ink: var(--text); --muted: var(--text-muted); --accent-soft: var(--surface);
 }
+@media (min-width: 47.5em) and (pointer: fine) {
+  :root { --tap: 36px; --control-height: 40px; --type-ui-size: .875rem; --type-ui-line: 1.25rem; --icon-size: calc(.625rem + 10px); }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --page: #0b0c0e; --surface: #1e2127; --surface-strong: #2a2e36; --raised: #17191d; --wash: #121417; --code-fill: #1b1d22;
+    --line: #24272d; --line-strong: #7e8591;
+    --text: #f2f3f5; --text-soft: #cdd1d8; --text-muted: #a0a6b1;
+    --accent: #ffd23f; --accent-pressed: #e6bb2e; --on-accent: #0d0f12; --mark: #5f4b0c;
+    --danger: #ff9f95; --danger-tint: #3b211e; --caution: #f1b673; --caution-tint: #38290f; --done: #88d0a1;
+    --focus: #f2f3f5; --scrim: #0006;
+    --tray: #f2f3f5; --on-tray: #0d0f12; --tray-soft: #565c66; --tray-raised: #e1e4e9; --tray-raised-strong: #d5d9e0; --tray-grab: #c0c5cd;
+    --tray-caret: var(--on-tray); --tray-dot-ring: #0d0f1238;
+    --shadow-raised: 0 0 0 1px #f2f3f514, 0 8px 28px 0 #00000080;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #0b0c0e; --surface: #1e2127; --surface-strong: #2a2e36; --raised: #17191d; --wash: #121417; --code-fill: #1b1d22;
+  --line: #24272d; --line-strong: #7e8591;
+  --text: #f2f3f5; --text-soft: #cdd1d8; --text-muted: #a0a6b1;
+  --accent: #ffd23f; --accent-pressed: #e6bb2e; --on-accent: #0d0f12; --mark: #5f4b0c;
+  --danger: #ff9f95; --danger-tint: #3b211e; --caution: #f1b673; --caution-tint: #38290f; --done: #88d0a1;
+  --focus: #f2f3f5; --scrim: #0006;
+  --tray: #f2f3f5; --on-tray: #0d0f12; --tray-soft: #565c66; --tray-raised: #e1e4e9; --tray-raised-strong: #d5d9e0; --tray-grab: #c0c5cd;
+  --tray-caret: var(--on-tray); --tray-dot-ring: #0d0f1238;
+  --shadow-raised: 0 0 0 1px #f2f3f514, 0 8px 28px 0 #00000080;
+}
+@media (prefers-contrast: more) { :root { --line: var(--line-strong); --text-muted: var(--text-soft); } }

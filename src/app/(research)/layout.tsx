@@ -2,7 +2,6 @@ import { ResearchFrame } from "@/components/conversations/research-frame";
 import { requireConversationIdentity } from "@/server/conversations/service";
 import "./research.css";
 import "./answers.css";
-import "./graphite.css";
 
 export { workspaceViewport as viewport } from '../workspace-viewport';
 

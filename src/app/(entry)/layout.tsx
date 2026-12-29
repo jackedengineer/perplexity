@@ -4,7 +4,6 @@ import { ResearchShell } from '@/components/conversations/research-shell';
 import { ModelAccessProvider } from '@/components/conversations/model-access';
 import '../(research)/research.css';
 import '../(research)/answers.css';
-import '../(research)/graphite.css';
 
 export { workspaceViewport as viewport } from '../workspace-viewport';
 

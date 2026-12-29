@@ -96,8 +96,9 @@ test('pending turns and failures stay in the composer column',async({page})=>{
  const composer=await page.locator('.thread-bottom').boundingBox();
  const question=await page.locator('.pending-question').boundingBox();
  const progress=await page.locator('.research-progress').boundingBox();
- expect(Math.abs(column!.x-composer!.x)).toBeLessThanOrEqual(1);
- expect(Math.abs(column!.width-composer!.width)).toBeLessThanOrEqual(1);
+ // The reading column is narrower than the tray; both share one centre line.
+ expect(Math.abs(column!.x+column!.width/2-(composer!.x+composer!.width/2))).toBeLessThanOrEqual(1);
+ expect(column!.width).toBeLessThanOrEqual(composer!.width);
  expect(Math.abs(question!.x+question!.width-(column!.x+column!.width))).toBeLessThanOrEqual(1);
  expect(Math.abs(progress!.x-column!.x)).toBeLessThanOrEqual(1);
  expect(progress!.y-(question!.y+question!.height)).toBeLessThanOrEqual(32);
@@ -108,11 +109,11 @@ test('pending turns and failures stay in the composer column',async({page})=>{
  expect(Math.abs(failure!.width-column!.width)).toBeLessThanOrEqual(1);
 });
 
-test('route loading preserves the dark canvas and fits the viewport',async({page})=>{
+test('route loading preserves the page canvas and fits the viewport',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/loading-preview');
  await expect(page.getByRole('status',{name:'Loading workspace'})).toHaveAttribute('aria-busy','true');
- await expect(page.locator('html')).toHaveCSS('background-color','rgb(25, 25, 25)');
+ await expect(page.locator('html')).toHaveCSS('background-color','rgb(242, 243, 245)');
  await expect(page.locator('.loading-heading')).toHaveCSS('animation-name','none');
  const composer=await page.locator('.loading-composer').boundingBox();
  expect(composer!.x).toBeGreaterThanOrEqual(0);

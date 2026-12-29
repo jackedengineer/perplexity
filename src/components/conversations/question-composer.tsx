@@ -56,7 +56,7 @@ export function StartQuestion({compact=false}: {compact?:boolean}) {
   }
   return <section className={compact?"next-question":"new-thread"}>
     {!compact&&<div className="new-thread-heading"><ResearchMark/><h1>A little space to think.</h1><p>Start a conversation. Follow an idea. Find something worth knowing.</p></div>}
-    {!compact&&<div className="starter-prompts" aria-label="Ideas to get started">{['Explain a complex idea simply','Help me plan my next project','Compare two options before deciding'].map(prompt=><button key={prompt} onClick={()=>setText(prompt)}>{prompt}<span aria-hidden="true">↗</span></button>)}</div>}
+    {!compact&&<div className="starter-prompts" aria-label="Ideas to get started">{['Explain a complex idea simply','Help me plan my next project','Compare two options before deciding'].map(prompt=><button key={prompt} onClick={()=>setText(prompt)}>{prompt}<Icon name="into" size={18}/></button>)}</div>}
     <QuestionComposer text={text} onText={setText} onSubmit={()=>void submit()} pending={pending} placeholder={compact?"Ask another question…":"Ask anything…"} attachments={attachments} onAttachments={setAttachments}
       tools={!compact&&data&&data.usage.tier!=="GUEST"&&<button type="button" className="temporary-toggle" aria-label="Temporary chat" aria-pressed={temporary} disabled={pending} onClick={()=>setTemporary(!temporary)}
         title={temporary?"This chat won’t use or save memories":"Start a chat that won’t use or save memories"}><Icon name="clock" size={14}/><span>Temporary</span></button>}/>

@@ -11,7 +11,7 @@ test('sidebar exits retain their geometry and can reverse without losing control
   await expect(drawer).not.toHaveAttribute('open','');
   await expect.poll(()=>drawer.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThan(1);
   expect(await drawer.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeGreaterThan(0);
-  expect(await drawer.evaluate(el=>getComputedStyle(el).width)).toBe('280px');
+  expect(await drawer.evaluate(el=>el.getBoundingClientRect().width)).toBe(page.viewportSize()!.width);
   await expect(drawer).toHaveCSS('display','none');
   await page.getByRole('button',{name:'Open navigation',exact:true}).click();
   await expect(drawer.getByRole('link',{name:'New conversation'})).toBeVisible();
@@ -20,14 +20,17 @@ test('sidebar exits retain their geometry and can reverse without losing control
  }else{
   const sidebar=page.locator('.research-sidebar');
   await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
-  await expect(sidebar).toHaveCSS('width','232px');
+  await expect(sidebar).toHaveCSS('width','268px');
   const copy=sidebar.locator('.account-name');
   await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
   await expect(copy).toHaveCount(1); // Stays mounted for the exit.
-  await expect.poll(()=>sidebar.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThan(232);
-  expect(await sidebar.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(56);
+  // The sidebar keeps its width and slides out as the column closes; it is still showing mid-exit.
+  await expect.poll(()=>sidebar.evaluate(el=>el.getBoundingClientRect().x)).toBeLessThan(0);
+  expect(await sidebar.evaluate(el=>el.getBoundingClientRect().right)).toBeGreaterThan(0);
+  await expect(sidebar).toHaveCSS('width','268px');
+  await expect(sidebar).toHaveCSS('visibility','visible');
   await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
-  await expect(sidebar).toHaveCSS('width','232px');
+  await expect.poll(()=>sidebar.evaluate(el=>el.getBoundingClientRect().x)).toBe(0);
   await expect(page.getByRole('button',{name:'Collapse sidebar',exact:true})).toBeFocused();
  }
 });

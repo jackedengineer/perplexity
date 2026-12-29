@@ -127,18 +127,19 @@ test('focused mobile workspace keeps a dark document canvas without recoloring p
  await input.focus();
  for(const height of [844,390]){
   await page.setViewportSize({width:390,height});
-  await expect(page.locator('html')).toHaveCSS('background-color','rgb(25, 25, 25)');
-  await expect(page.locator('body')).toHaveCSS('background-color','rgb(25, 25, 25)');
-  await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
+  await expect(page.locator('html')).toHaveCSS('background-color','rgb(242, 243, 245)');
+  await expect(page.locator('body')).toHaveCSS('background-color','rgb(242, 243, 245)');
+  await expect(page.locator('html')).toHaveCSS('color-scheme','light');
   await expect(input).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  }
- await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content','dark');
- await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#191919');
- // Client navigation retains CSS files; shell-scoped canvas styles must stop matching.
+ await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content','light dark');
+ await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute('content','#f2f3f5');
+ await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute('content','#0b0c0e');
+ // The workspace and the site pages share one canvas that follows the device theme.
  await page.locator('.visitor-policy-footer').getByRole('link',{name:'Privacy',exact:true}).click();
  await expect(page).toHaveURL(/\/privacy$/);
- await expect(page.locator('html')).toHaveCSS('background-color','rgb(248, 247, 244)');
+ await expect(page.locator('html')).toHaveCSS('background-color','rgb(242, 243, 245)');
  await expect(page.locator('html')).toHaveCSS('color-scheme','light');
- await expect(page.locator('meta[name="color-scheme"]')).toHaveCount(0);
+ await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content','light dark');
 });
