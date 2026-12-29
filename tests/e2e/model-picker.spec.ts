@@ -41,7 +41,12 @@ test('Pro billing links dismiss their dialog even on the billing page',async({pa
   await expect(navigation).not.toBeVisible();
   await page.getByRole('button',{name:'Open navigation',exact:true}).click();
   await navigation.getByRole('button',{name:'Open account menu'}).click();
- }else await page.getByRole('button',{name:'Open account menu'}).first().click();
+ }else{
+  // The sidebar hides completely when collapsed, so the account row lives behind its toggle.
+  const expand=page.getByRole('button',{name:'Expand sidebar',exact:true});
+  if(await expand.count())await expand.click();
+  await page.getByRole('button',{name:'Open account menu'}).first().click();
+ }
  const account=page.getByRole('dialog',{name:'Your account'});
  await expect(account).toBeVisible();
  await account.getByRole('link',{name:'Pro subscription — manage billing'}).click();
@@ -105,23 +110,23 @@ test('Sources never cover the answer or composer on desktop',async({page},info)=
  test.skip(info.project.name!=='desktop','Desktop side panel; mobile uses a modal.');
  await fixture(page,false,'/?saved=1');
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
-  await expect(page.locator('.research-sidebar')).toHaveCSS('width','232px');
+  await expect(page.locator('.research-sidebar')).toHaveCSS('width','268px');
  for(const width of [1200,1280,1440]){
   await page.setViewportSize({width,height:800});
   await page.getByRole('button',{name:'Sources',exact:true}).click();
-  await expect(page.locator('.thread-content')).toHaveCSS('padding-right','360px');
-  await expect(page.locator('.thread-bottom')).toHaveCSS('margin-right','328px');
+  await expect(page.locator('.thread-content')).toHaveCSS('padding-right','344px');
+  await expect(page.locator('.thread-bottom')).toHaveCSS('padding-right','348px');
   const panel=await page.locator('.answer-sources').boundingBox();
-  for(const selector of ['.answer-prose','.thread-bottom']){
+  for(const selector of ['.answer-prose','.thread-bottom .research-composer']){
    const box=await page.locator(selector).boundingBox();
    expect(box!.x+box!.width).toBeLessThanOrEqual(panel!.x-16);
    expect(box!.width).toBeGreaterThan(500);
   }
   await page.getByRole('button',{name:'Sources',exact:true}).click();
-  await expect(page.locator('.thread-bottom')).toHaveCSS('margin-right','0px');
-  await expect(page.locator('.answer-prose')).toHaveCSS('width','720px');
+  await expect(page.locator('.thread-bottom')).toHaveCSS('padding-right','0px');
+  await expect(page.locator('.answer-prose')).toHaveCSS('width','648px');
   const closed=await page.locator('.answer-prose').boundingBox();
-  expect(closed!.width).toBe(720);
+  expect(closed!.width).toBe(648);
  }
 });
 

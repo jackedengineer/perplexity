@@ -68,6 +68,7 @@ export function ResearchShell({ children, recent, pinned = [], name, initialColl
         {visitor?<GoogleSignIn compact label={isCollapsed?"Log in":"Sign up / Log in"}/>:<button className="account-button" aria-label="Open account menu" onClick={() => { close(); account.current?.showModal(); }}>
           <span className="account-avatar"><Icon name="user" size={16} /></span>
           <span className="account-name" aria-hidden={isCollapsed}>{name}<small>{data?.usage.subscription?'Pro member':data?.usage.tier==='GUEST'?'Guest trial':'Free plan'}</small></span>
+          <Icon name="updown" size={18} />
         </button>}
       </div>
     </>;
