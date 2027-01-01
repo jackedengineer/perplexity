@@ -1,30 +1,26 @@
 import "server-only";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import {cache} from 'react';
 import { getServerEnv } from "@/lib/env";
+import { poolOptions } from "./pool-options";
 import * as schema from "./schema";
 
 const globalDatabase = globalThis as typeof globalThis & { perplexPool?: Pool };
 let database: ReturnType<typeof connect> | undefined;
 
+// The Hyperdrive binding's connection string, where this Worker has one. Absent outside a request
+// and on every other platform, in which case the pool connects to DATABASE_URL as before.
+function hyperdriveUrl() {
+  try { return (getCloudflareContext().env as { HYPERDRIVE?: { connectionString?: string } }).HYPERDRIVE?.connectionString; }
+  catch { return undefined; }
+}
+
 function connect(requestScoped=false) {
   let pool = requestScoped?undefined:globalDatabase.perplexPool;
   if (!pool) {
-    pool = new Pool({
-      connectionString: getServerEnv().DATABASE_URL,
-      max: 3,
-      connectionTimeoutMillis: 5_000,
-      idleTimeoutMillis: 30_000,
-      statement_timeout: 10_000,
-      query_timeout: 10_000,
-      keepAlive: true,
-      keepAliveInitialDelayMillis: 10_000,
-      application_name: "perplex-web",
-      // Workers must not reuse another invocation's I/O. Transactions still use
-      // one checked-out client; releasing it closes that connection afterwards.
-      ...(requestScoped?{maxUses:1}:{}),
-    });
+    pool = new Pool(poolOptions({ databaseUrl: getServerEnv().DATABASE_URL, hyperdriveUrl: requestScoped ? hyperdriveUrl() : undefined, requestScoped }));
     const removedClients = new WeakSet<PoolClient>();
     if (requestScoped) pool.on("remove", (client) => removedClients.add(client));
     pool.on("error", (error, client) => {

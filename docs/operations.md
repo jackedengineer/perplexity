@@ -230,6 +230,23 @@ Expected idle cost: the hourly tick wakes compute for about 5.6 minutes, roughly
 
 To check: Neon console → Monitoring → System operations should show a start and a suspend every hour. In Cloudflare, a quiet hour should show about 15 subrequests.
 
+## Database connections through Hyperdrive
+
+On Cloudflare every query or transaction opens its own connection, because a Worker must not reuse another invocation's sockets. Straight to Neon's pooler that is a TLS session each time, and one answer opens dozens. Where the Worker has a `HYPERDRIVE` binding, `src/db/pool-options.ts` connects request pools to it instead: Hyperdrive holds warm connections to Postgres next to the Worker, so each open becomes a local hop.
+
+Without the binding nothing changes, so the code can ship before the Hyperdrive configuration exists. The per-minute cron keeps its own pool on `DATABASE_URL`.
+
+Setting it up:
+
+1. Create the configuration with query caching off (usage, run state and locks must never be served from a cache) and the origin set to Neon's direct host, not the `-pooler` host, using the runtime role: `npx wrangler hyperdrive create perplexity-production --caching-disabled --origin-connection-limit 30 --connection-string "<runtime role, direct host>"`.
+2. Add the returned id to `wrangler.production.jsonc` as `"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id>" }]` and deploy.
+
+Things to check after turning it on:
+
+- Statement timeout. The 10s server-side `statement_timeout` is not sent through Hyperdrive; only the 10s client query timeout applies. Set it on the role (`ALTER ROLE <runtime role> SET statement_timeout = '10s'`) to keep the server-side limit.
+- Neon still sleeps. Hyperdrive keeps idle connections open to the origin. Confirm in Neon → Monitoring → System operations that the compute still suspends after five idle minutes; if it does not, remove the binding.
+- Transactions that take `pg_advisory_xact_lock`, `SET LOCAL lock_timeout` and `FOR UPDATE` must behave as before: ask one question and confirm the run completes and a second simultaneous question is refused.
+
 ## Renewing the research budget
 
 Answers are offered only while an operator budget period and a daily window are active for `RUN_OPERATOR_BUDGET_KEY`. Without them the composer shows "Answers are temporarily paused". This happened from 12 November to 8 December 2026, when the OpenRouter key and the period ended together.
