@@ -53,5 +53,11 @@
       "binding": "PAID_ACTIVITY",
       "id": "bc132e64da304ad2ac1974e165cbe74b"
     }
-  ]
+  ],
+  // Starts Deep Research jobs: one message per admitted job, one job per consumer invocation.
+  // max_concurrency caps how many jobs run at once.
+  "queues": {
+    "producers": [{ "binding": "JOB_QUEUE", "queue": "perplexity-jobs" }],
+    "consumers": [{ "queue": "perplexity-jobs", "max_batch_size": 1, "max_batch_timeout": 0, "max_concurrency": 10 }]
+  }
 }
