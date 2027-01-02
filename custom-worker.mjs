@@ -1,6 +1,6 @@
 import handler from './.open-next/worker.js';
 import {runCloudflareMaintenance} from './src/server/operations/cloudflare-scheduled.ts';
-import {runCloudflarePaidTick} from './src/server/jobs/cloudflare-runtime.ts';
+import {runCloudflarePaidTick,runCloudflareQueuedJob} from './src/server/jobs/cloudflare-runtime.ts';
 import {documentsActive} from './src/server/documents/activity.ts';
 
 const worker={
@@ -13,6 +13,16 @@ const worker={
    const started=performance.now(),outcome=await runCloudflarePaidTick(env,env.PAID_ACTIVITY,force);
    console.info(JSON.stringify({event:'jobs.cloudflare_tick',outcome,durationMs:Math.round(performance.now()-started)}));
   },()=>documentsActive(env.PAID_ACTIVITY));
+ },
+ // Each message starts at most one Deep Research job in its own invocation. Always
+ // acknowledged: the job's state lives in Postgres, and an uncertain paid step is never repeated.
+ async queue(batch,env){
+  for(const message of batch.messages){
+   const started=performance.now();let outcome='FAILED';
+   try{outcome=await runCloudflareQueuedJob(env);}catch{/* The reaper settles whatever was left. */}
+   console.info(JSON.stringify({event:'jobs.cloudflare_queue',outcome,durationMs:Math.round(performance.now()-started)}));
+   message.ack();
+  }
  },
 };
 export default worker;

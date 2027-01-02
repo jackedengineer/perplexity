@@ -195,3 +195,15 @@ worker deployment is recorded in the linked follow-up.
   [subscription creation](https://razorpay.com/docs/api/payments/subscriptions/create-subscription),
   [scoped invoices](https://razorpay.com/docs/api/payments/subscriptions/fetch-invoices),
   [raw webhook verification](https://razorpay.com/docs/webhooks/validate-test).
+
+## Starting jobs from a queue (January 2027)
+
+Until now the per-minute cron claimed one job per tick, so the whole product started one report a minute and a job far enough back in line reached its 15-minute deadline before it began. Jobs now start from a Cloudflare Queue (`perplexity-jobs`, binding `JOB_QUEUE`):
+
+- Admission sends one content-free message, delayed two seconds so the admitting transaction has committed.
+- Each message runs `runCloudflareQueuedJob` in its own invocation: it opens its own pool, claims the next waiting outbox entry from Postgres, records delivery and runs the job under the same 14-minute abort window. `max_concurrency` in `wrangler.production.jsonc` caps how many run at once.
+- Postgres stays the source of truth. The message names no job, so a duplicate, early or stray message claims nothing and ends. Messages are always acknowledged; an uncertain paid step is still never repeated.
+- The cron is unchanged: recovery, billing and cleanup run there, and its one claim per tick is the fallback when a message is lost or the queue send fails. A failed send never blocks admission; a failed KV wake-up still does.
+- Without the binding nothing changes.
+
+The queue must exist before the Worker is deployed: `npx wrangler queues create perplexity-jobs`.

@@ -4,7 +4,7 @@ import * as schema from '@/db/schema';
 import {jobMaintenanceConfiguration} from './configuration';
 import {cloudflareProviderEnvironment} from './cloudflare-configuration';
 import {shouldRunPaidTick,type PaidActivityStore} from './paid-activity';
-import {dispatchCloudflareJob} from './cloudflare-dispatch';
+import {dispatchCloudflareJob,runNextCloudflareJob} from './cloudflare-dispatch';
 import {consumeJob} from './consumer';
 import {recordJobMaintenance,recoverWorkerServices} from './maintenance';
 import {recoverJobs} from './worker';
@@ -43,5 +43,22 @@ export async function runCloudflarePaidTick(env:Environment,activity:PaidActivit
    ready:()=>{if(!providers||config.mode==='LIVE'&&env.ENABLE_PRODUCTION_JOBS!=='true')throw paused;if(config.mode==='LIVE')paymentConfiguration(env);},
   }));}catch(error){if(error===paused)return 'PAUSED' as const;throw error;}
   return await dispatchCloudflareJob(connection.db,config.budgetKey,id=>consumeJob(connection.db,id,{budgetKey:config.budgetKey,environment:config.mode,providerEnvironment:providers,signal}));
+ }finally{await connection.close();}
+}
+// One queue message starts one job in its own invocation, so jobs run side by side instead of
+// one per cron minute. The message carries nothing: the job is claimed from Postgres, so a
+// duplicate or early message finds no work and ends. Recovery, billing and cleanup stay with
+// the scheduled tick.
+export async function runCloudflareQueuedJob(env:Environment,open=openCloudflareJobDatabase){
+ if(env.JOB_EXECUTION_BACKEND!=='cloudflare')throw new Error('Cloudflare job backend required');
+ const config=jobMaintenanceConfiguration(env);
+ let providers:ReturnType<typeof cloudflareProviderEnvironment>;
+ try{
+  providers=cloudflareProviderEnvironment(env);
+  if(config.mode==='LIVE'){if(env.ENABLE_PRODUCTION_JOBS!=='true')return 'PAUSED' as const;paymentConfiguration(env);}
+ }catch{return 'PAUSED' as const;}
+ const connection=open(config.databaseUrl),signal=AbortSignal.timeout(14*60000);
+ try{
+  return await runNextCloudflareJob(connection.db,config.budgetKey,id=>consumeJob(connection.db,id,{budgetKey:config.budgetKey,environment:config.mode,providerEnvironment:providers,signal}));
  }finally{await connection.close();}
 }

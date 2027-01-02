@@ -2,7 +2,7 @@ import {afterAll,beforeAll,expect,it} from 'vitest';
 import {eq} from 'drizzle-orm';
 import {jobsFixture} from './jobs-fixture';
 import {admitJob,readJob} from '@/server/jobs/admission';
-import {dispatchCloudflareJob} from '@/server/jobs/cloudflare-dispatch';
+import {dispatchCloudflareJob,runNextCloudflareJob} from '@/server/jobs/cloudflare-dispatch';
 import {consumeJob} from '@/server/jobs/consumer';
 import {durableJobs,jobOutbox,jobPeriods} from '@/db/schema';
 let f:Awaited<ReturnType<typeof jobsFixture>>;
@@ -34,4 +34,12 @@ it('recovers deadlines during a pause without consuming queued execution',async(
  expect(await dispatchCloudflareJob(f.db,f.key,async()=>{executions++;},false)).toBe('PAUSED');
  expect(executions).toBe(0);expect((await readJob(f.db,f.subject,id)).state).toBe('EXPIRED');
  expect((await f.db.select().from(jobPeriods))[0].reservedJobs).toBe(0);
+});
+it('runs a job once when two queue messages race for it, and a late duplicate finds nothing',async()=>{
+ const id=await admit();let executions=0;
+ const consume=async(jobId:string)=>{executions++;expect(jobId).toBe(id);await consumeJob(f.db,jobId,{stepMs:0,budgetKey:f.key});};
+ const outcomes=await Promise.all([runNextCloudflareJob(f.db,f.key,consume),runNextCloudflareJob(f.db,f.key,consume)]);
+ expect(outcomes.sort()).toEqual(['EXECUTED','IDLE']);expect(executions).toBe(1);
+ expect(await runNextCloudflareJob(f.db,f.key,consume)).toBe('IDLE');
+ expect((await readJob(f.db,f.subject,id)).state).toBe('COMPLETED');
 });
