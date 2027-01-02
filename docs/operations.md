@@ -230,6 +230,27 @@ Expected idle cost: the hourly tick wakes compute for about 5.6 minutes, roughly
 
 To check: Neon console → Monitoring → System operations should show a start and a suspend every hour. In Cloudflare, a quiet hour should show about 15 subrequests.
 
+## Database connections
+
+On Cloudflare a database pool belongs to one request and is never shared with another, because a Worker must not use another invocation's sockets. `src/db/index.ts` keeps the pool against the request's own context object, so every query in that request, from Server Components and Route Handlers alike, reuses up to three connections. Until January 2027 each query or transaction opened its own connection, which for one answer meant 40-60 TLS sessions with Neon's pooler. A local workerd probe against the development database ran the same work on 3 connections where single-use needed 10, with no socket errors across idle gaps and concurrent requests.
+
+### Hyperdrive
+
+Where the Worker has a `HYPERDRIVE` binding, `src/db/pool-options.ts` connects request pools to it instead of `DATABASE_URL`: Hyperdrive holds warm connections to Postgres next to the Worker, so even a request's first connections skip the TLS handshake with the database.
+
+Without the binding nothing changes, so the code can ship before the Hyperdrive configuration exists. The per-minute cron keeps its own pool on `DATABASE_URL`.
+
+Setting it up:
+
+1. Create the configuration with query caching off (usage, run state and locks must never be served from a cache) and the origin set to Neon's direct host, not the `-pooler` host, using the runtime role: `npx wrangler hyperdrive create perplexity-production --caching-disabled --origin-connection-limit 30 --connection-string "<runtime role, direct host>"`.
+2. Add the returned id to `wrangler.production.jsonc` as `"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id>" }]` and deploy.
+
+Things to check after turning it on:
+
+- Statement timeout. The 10s server-side `statement_timeout` is not sent through Hyperdrive; only the 10s client query timeout applies. Set it on the role (`ALTER ROLE <runtime role> SET statement_timeout = '10s'`) to keep the server-side limit.
+- Neon still sleeps. Hyperdrive keeps idle connections open to the origin. Confirm in Neon → Monitoring → System operations that the compute still suspends after five idle minutes; if it does not, remove the binding.
+- Transactions that take `pg_advisory_xact_lock`, `SET LOCAL lock_timeout` and `FOR UPDATE` must behave as before: ask one question and confirm the run completes and a second simultaneous question is refused.
+
 ## Renewing the research budget
 
 Answers are offered only while an operator budget period and a daily window are active for `RUN_OPERATOR_BUDGET_KEY`. Without them the composer shows "Answers are temporarily paused". This happened from 12 November to 8 December 2026, when the OpenRouter key and the period ended together.

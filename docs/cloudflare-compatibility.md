@@ -123,7 +123,9 @@ attach the production hostname or activate checkout from these results.
 The original global `pg`/Better Auth instances passed an initial session request,
 then produced 503 responses after roughly ten seconds on later workerd invocations.
 The Cloudflare path now uses request-local instances (`React.cache` only memoizes
-inside Server Component requests), with `maxUses: 1`. Existing Node/Vercel singleton
+inside Server Component requests), with `maxUses: 1`. (January 2027: the pool is now kept
+against the request's own context object and its connections are reused within that
+request; see "Database connections" in operations.md.) Existing Node/Vercel singleton
 behavior remains the default. Interactive transactions keep one checked-out client;
 TLS `verify-full`, advisory/row locks and ownership rules are unchanged.
 
