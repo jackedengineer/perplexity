@@ -230,9 +230,13 @@ Expected idle cost: the hourly tick wakes compute for about 5.6 minutes, roughly
 
 To check: Neon console → Monitoring → System operations should show a start and a suspend every hour. In Cloudflare, a quiet hour should show about 15 subrequests.
 
-## Database connections through Hyperdrive
+## Database connections
 
-On Cloudflare every query or transaction opens its own connection, because a Worker must not reuse another invocation's sockets. Straight to Neon's pooler that is a TLS session each time, and one answer opens dozens. Where the Worker has a `HYPERDRIVE` binding, `src/db/pool-options.ts` connects request pools to it instead: Hyperdrive holds warm connections to Postgres next to the Worker, so each open becomes a local hop.
+On Cloudflare a database pool belongs to one request and is never shared with another, because a Worker must not use another invocation's sockets. `src/db/index.ts` keeps the pool against the request's own context object, so every query in that request, from Server Components and Route Handlers alike, reuses up to three connections. Until January 2027 each query or transaction opened its own connection, which for one answer meant 40-60 TLS sessions with Neon's pooler. A local workerd probe against the development database ran the same work on 3 connections where single-use needed 10, with no socket errors across idle gaps and concurrent requests.
+
+### Hyperdrive
+
+Where the Worker has a `HYPERDRIVE` binding, `src/db/pool-options.ts` connects request pools to it instead of `DATABASE_URL`: Hyperdrive holds warm connections to Postgres next to the Worker, so even a request's first connections skip the TLS handshake with the database.
 
 Without the binding nothing changes, so the code can ship before the Hyperdrive configuration exists. The per-minute cron keeps its own pool on `DATABASE_URL`.
 

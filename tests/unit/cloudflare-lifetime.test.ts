@@ -10,12 +10,22 @@ vi.mock('@/lib/env',()=>({getServerEnv:()=>({DATABASE_URL:'postgresql://localhos
 vi.mock('@/lib/auth-factory',()=>({createAuth:()=>{const auth={};mocks.auth(auth);return auth;}}));
 beforeEach(()=>{vi.resetModules();vi.clearAllMocks();mocks.instances.length=0;});
 afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();});
+const context=vi.hoisted(()=>({current:undefined as object|undefined}));
+vi.mock('@opennextjs/cloudflare',()=>({getCloudflareContext:()=>{if(!context.current)throw new Error('no request');return context.current;}}));
 it('keeps database and auth instances separate between Workers requests',async()=>{
- vi.stubEnv('DEPLOYMENT_PLATFORM','cloudflare');
+ vi.stubEnv('DEPLOYMENT_PLATFORM','cloudflare');context.current=undefined;
  const {getDb}=await import('@/db'),{getAuth}=await import('@/lib/auth');
  expect(getDb()).not.toBe(getDb());expect(getAuth()).not.toBe(getAuth());
  expect(mocks.pool.mock.calls.length).toBeGreaterThan(1);
- for(const [options] of mocks.pool.mock.calls)expect(options).toMatchObject({maxUses:1});
+ context.current={env:{}};const first=getDb();
+ context.current={env:{}};expect(getDb()).not.toBe(first);
+});
+it('shares one pool within a Workers request and reuses its connections',async()=>{
+ vi.stubEnv('DEPLOYMENT_PLATFORM','cloudflare');context.current={env:{}};
+ const {getDb}=await import('@/db');
+ expect(getDb()).toBe(getDb());
+ expect(mocks.pool).toHaveBeenCalledTimes(1);
+ expect(mocks.pool.mock.calls[0][0]).not.toHaveProperty('maxUses');
 });
 it('preserves the existing Node production singleton behavior',async()=>{
  vi.stubEnv('DEPLOYMENT_PLATFORM','vercel');vi.stubEnv('NODE_ENV','production');
